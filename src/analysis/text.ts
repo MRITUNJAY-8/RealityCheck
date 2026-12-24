@@ -11,10 +11,10 @@ export function cleanClaim(raw: string): string {
     .trim();
 }
 
-// Returns a message for the user if the claim cannot be examined, otherwise null.
-export function validateClaim(raw: string): string | null {
+// Returns which message to show if the text cannot be examined, otherwise null.
+export function validateClaim(raw: string): 'errShort' | 'errLong' | null {
   const claim = cleanClaim(raw);
-  if (claim.length < MIN_CLAIM_LENGTH || !claim.includes(' ')) return 'Please write a full statement.';
-  if (claim.length > MAX_CLAIM_LENGTH) return `Please keep the claim under ${MAX_CLAIM_LENGTH} characters.`;
+  if (claim.length < MIN_CLAIM_LENGTH || !claim.includes(' ')) return 'errShort';
+  if (claim.length > MAX_CLAIM_LENGTH) return 'errLong';
   return null;
 }

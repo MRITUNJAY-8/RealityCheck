@@ -7,6 +7,7 @@ import { askGemini } from '../src/analysis/gemini.ts';
 import { validateClaim } from '../src/analysis/text.ts';
 import { isWebLink } from '../src/utils/links.ts';
 
+const replyIn = { language: 'Odia', noArticles: 'none', notBacked: 'unclear' };
 const reply = (data: unknown) => new Response(JSON.stringify(data));
 const aiReply = (answer: unknown) =>
   reply({ steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify(answer) }] }] });
@@ -25,7 +26,7 @@ function fakeInternet({ verdict, empty, aiStatus }: Options) {
     }
     return reply({ resultList: { result: [] } });
   }) as typeof fetch;
-  return { engine: createAiEngine('test-key', fetchFn), calls: () => aiCalls };
+  return { fetchFn, engine: createAiEngine('test-key', replyIn, fetchFn), calls: () => aiCalls };
 }
 
 const run = (options: Options) => fakeInternet(options).engine.analyze('Garlic prevents colds', () => {});
@@ -56,8 +57,8 @@ test('nothing found means no verdict is asked for', async () => {
 });
 
 test('a bad key and a used-up limit give clear messages', async () => {
-  await assert.rejects(run({ aiStatus: 403 }), /did not accept your key/);
-  await assert.rejects(run({ aiStatus: 429 }), /free limit/);
+  await assert.rejects(run({ aiStatus: 403 }), { key: 'errKey' });
+  await assert.rejects(run({ aiStatus: 429 }), { key: 'errLimit' });
 });
 
 test('claim and link checks', () => {
@@ -75,4 +76,16 @@ test('the fastest model is asked first, and a silent one is skipped', async () =
   }) as typeof fetch;
   assert.deepEqual(await askGemini(fetchFn, 'key', 'q', {}), { ok: true });
   assert.deepEqual(tried, ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+});
+
+test('asks for the chosen language and accepts an answered question', async () => {
+  const prompts: string[] = [];
+  const inner = fakeInternet({ verdict: answer('answered', [{ article: 1, stance: 'neutral', summary: 'S' }]) });
+  const spy = (async (url: string, options: RequestInit) => {
+    if (url.includes('googleapis')) prompts.push(JSON.parse(String(options.body)).input);
+    return inner.fetchFn(url, options);
+  }) as typeof fetch;
+  const result = await createAiEngine('k', replyIn, spy).analyze('Which came first, chicken or egg?', () => {});
+  assert.equal(result.assessment, 'answered');
+  assert.match(prompts[1], /in Odia/);
 });

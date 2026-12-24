@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { LaunchScreen } from '../components/LaunchScreen';
 import { sampleInvestigations } from '../data/sampleInvestigations';
 import { initDatabase } from '../database/schema';
+import { LanguageProvider, useLanguage } from '../i18n/LanguageContext';
 import { AppThemeProvider, useTheme } from '../theme/ThemeContext';
 
 // Creates the tables (first launch only) before any screen is shown.
@@ -15,6 +16,7 @@ function setUpDatabase(db: SQLiteDatabase) {
 // Tells the navigator to use our colors, and lists the screens.
 function Navigation() {
   const { colors, isDark } = useTheme();
+  const { t } = useLanguage();
   const base = isDark ? DarkTheme : DefaultTheme;
   const navigationTheme = {
     ...base,
@@ -22,7 +24,7 @@ function Navigation() {
       ...base.colors,
       primary: colors.blue,
       background: colors.background,
-      card: colors.surface,
+      card: colors.solid,
       text: colors.text,
       border: colors.border,
     },
@@ -32,10 +34,11 @@ function Navigation() {
     <ThemeProvider value={navigationTheme}>
       <Stack screenOptions={{ headerShadowVisible: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="language" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
-        <Stack.Screen name="investigate" options={{ title: 'Investigation' }} />
-        <Stack.Screen name="report/[id]" options={{ title: 'Assessment' }} />
-        <Stack.Screen name="evidence/[id]" options={{ title: 'Evidence' }} />
+        <Stack.Screen name="investigate" options={{ title: t('investigation') }} />
+        <Stack.Screen name="report/[id]" options={{ title: t('assessment') }} />
+        <Stack.Screen name="evidence/[id]" options={{ title: t('evidence') }} />
       </Stack>
       <StatusBar style={isDark ? 'light' : 'dark'} />
     </ThemeProvider>
@@ -47,8 +50,10 @@ export default function RootLayout() {
   return (
     <SQLiteProvider databaseName="realitycheck.db" onInit={setUpDatabase}>
       <AppThemeProvider>
-        <Navigation />
-        <LaunchScreen />
+        <LanguageProvider>
+          <Navigation />
+          <LaunchScreen />
+        </LanguageProvider>
       </AppThemeProvider>
     </SQLiteProvider>
   );

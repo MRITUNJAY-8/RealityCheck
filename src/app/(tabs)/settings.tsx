@@ -5,21 +5,19 @@ import { View } from 'react-native';
 
 import { Button } from '../../components/Button';
 import { KeySetup } from '../../components/KeySetup';
+import { LanguagePicker } from '../../components/LanguagePicker';
 import { Screen } from '../../components/Screen';
 import { Paragraph, Section } from '../../components/Section';
 import { sampleInvestigations } from '../../data/sampleInvestigations';
 import { clearAllInvestigations, countInvestigations, restoreSamples } from '../../database/investigationRepository';
 import { useLoad } from '../../database/useLoad';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { getApiKey, removeApiKey } from '../../services/apiKey';
 import { createStyles, useTheme, type ThemeChoice } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/theme';
 import { confirm, showError } from '../../utils/confirm';
 
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-  { value: 'system', label: 'Match phone' },
-];
+const THEMES: ThemeChoice[] = ['dark', 'light', 'system'];
 
 const loadHasKey = async () => !!(await getApiKey());
 
@@ -27,66 +25,60 @@ export default function SettingsScreen() {
   const styles = useStyles();
   const db = useSQLiteContext();
   const { choice, setChoice } = useTheme();
+  const { t } = useLanguage();
   const { data: counts, reload } = useLoad(countInvestigations);
   const { data: hasKey, reload: reloadKey } = useLoad(loadHasKey);
 
   function removeKey() {
-    confirm('Remove your key?', 'New claims cannot be checked until you add a key again.', 'Remove', () => {
+    confirm(t('keyRemove'), '', t('keyRemove'), t('cancel'), () => {
       removeApiKey().then(reloadKey).catch(showError);
     });
   }
 
   function clearHistory() {
-    confirm(
-      'Clear all history?',
-      'Every report on this phone, including saved ones and demonstrations, will be permanently deleted.',
-      'Delete all',
-      () => {
-        clearAllInvestigations(db).then(reload).catch(showError);
-      },
-    );
+    confirm(t('clear'), t('clearText'), t('delete'), t('cancel'), () => {
+      clearAllInvestigations(db).then(reload).catch(showError);
+    });
   }
 
   return (
-    <Screen title="Settings">
+    <Screen title={t('settings')}>
+      <Section title={t('language')}>
+        <LanguagePicker />
+      </Section>
+
       {hasKey === false && <KeySetup onSaved={reloadKey} />}
       {hasKey && (
-        <Section title="Automatic verdicts">
-          <Paragraph>On. Your Google key is stored securely on this phone.</Paragraph>
-          <Button label="Remove key" secondary onPress={removeKey} />
+        <Section title="Gemini AI">
+          <Paragraph>{t('keyOn')}</Paragraph>
+          <Button label={t('keyRemove')} secondary onPress={removeKey} />
         </Section>
       )}
 
-      <Section title="Theme">
+      <Section title={t('theme')}>
         <View style={styles.row}>
-          {THEMES.map(({ value, label }) => (
-            <Button key={value} label={label} secondary={choice !== value} onPress={() => setChoice(value)} />
+          {THEMES.map((value) => (
+            <Button key={value} label={t(value)} secondary={choice !== value} onPress={() => setChoice(value)} />
           ))}
         </View>
       </Section>
 
-      <Section title="Your data">
-        <Paragraph>
-          {counts ? `${counts.total} reports on this phone, ${counts.saved} saved.` : 'Counting…'} Reports stay on this phone.
-        </Paragraph>
+      <Section title={t('data')}>
+        <Paragraph>{counts ? t('counts', counts.total) : t('loading')}</Paragraph>
         <Button
-          label="Restore demonstrations"
+          label={t('restore')}
           secondary
           onPress={() => {
             restoreSamples(db, sampleInvestigations).then(reload).catch(showError);
           }}
         />
-        <Button label="Clear investigation history" secondary onPress={clearHistory} />
+        <Button label={t('clear')} secondary onPress={clearHistory} />
       </Section>
 
-      <Section title="About RealityCheck">
-        <Button label="Show introduction again" secondary onPress={() => router.push('/onboarding')} />
-        <Paragraph>Don't just believe it. Investigate it.</Paragraph>
-        <Paragraph>
-          RealityCheck searches Wikipedia and research papers for a claim, then Google's Gemini AI reads what was found
-          and gives a verdict. It can be wrong, so check the sources.
-        </Paragraph>
-        <Paragraph>Version {Constants.expoConfig?.version ?? 'unknown'}</Paragraph>
+      <Section title={t('about')}>
+        <Button label={t('intro')} secondary onPress={() => router.push('/onboarding')} />
+        <Paragraph>{t('aboutText')}</Paragraph>
+        <Paragraph>RealityCheck {Constants.expoConfig?.version}</Paragraph>
       </Section>
     </Screen>
   );

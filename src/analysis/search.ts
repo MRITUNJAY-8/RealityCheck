@@ -10,7 +10,7 @@ const MAX_ARTICLES = 12;
 
 async function getJson(fetchFn: Fetch, url: string): Promise<any> {
   const response = await fetchWithTimeout(fetchFn, url, { headers: HEADERS }, 8000);
-  if (!response.ok) throw new AnalysisError('A search service is unavailable. Try again shortly.');
+  if (!response.ok) throw new AnalysisError('errNetwork', 'search service unavailable');
   return response.json();
 }
 
@@ -54,7 +54,7 @@ export async function searchAll(fetchFn: Fetch, queries: string[]): Promise<Foun
   const searches = queries.flatMap((q) => [searchWikipedia(fetchFn, q), searchPapers(fetchFn, q)]);
   const settled = await Promise.allSettled(searches);
   if (settled.every((s) => s.status === 'rejected')) {
-    throw new AnalysisError('Could not search. Check your internet connection and try again.');
+    throw new AnalysisError('errNetwork');
   }
   const lists = settled.map((s) => (s.status === 'fulfilled' ? s.value : []));
 

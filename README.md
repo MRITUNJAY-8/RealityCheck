@@ -8,7 +8,11 @@ RealityCheck is a mobile app for examining factual claims. Type a claim and the 
 
 ## Features
 
-- Type a claim and get an automatic verdict: supported, contradicted, mixed or insufficient
+- Type a claim and get an automatic verdict: supported, contradicted, mixed, answered or insufficient
+- Six languages: English, Hindi, Odia, Bengali, Tamil and Telugu
+- Ask a question or check a claim
+- Evidence balance bar, read aloud and sharing
+- Glowing space-style design with a scanning animation
 - Real sources with links, labelled as supporting, opposing or neutral
 - Explanation, uncertainties and limitations, without made-up accuracy percentages
 - Local history with search, filters, saving and deleting
@@ -83,6 +87,7 @@ npx eas-cli@latest build --platform android --profile preview
 src/
   app/          screens (each file is a route)
   components/   reusable interface pieces
+  i18n/         translations
   theme/        colours, spacing, dark and light themes
   models/       TypeScript data types
   database/     SQLite schema, migrations and queries
@@ -100,6 +105,8 @@ scripts/        draws the logo and icons
 - Searches only Wikipedia and Europe PMC (mostly medical research), so news and viral posts are often "insufficient".
 - The AI reads short extracts and can misjudge them.
 - Data exists only on the device, with no backup or export.
+- Translations have not been reviewed by native speakers. Demonstration reports are in English.
+- Reading aloud needs a voice for that language on the phone.
 - Developed and tried on Android. iOS has not been tested.
 - Screens have no automated tests.
 

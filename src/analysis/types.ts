@@ -1,7 +1,7 @@
 import type { Assessment, Evidence } from '../models/types';
 
 // One step of the analysis, so the screen can show what is happening.
-export type AnalysisStage = { title: string; detail: string };
+export type AnalysisStage = { id: 'stageRead' | 'stageSearch' | 'stageWeigh'; detail?: string; count?: number };
 
 export type AnalysisResult = {
   claim: string; // cleaned-up version

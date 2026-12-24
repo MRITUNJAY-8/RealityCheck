@@ -1,16 +1,17 @@
-// Words and colors for each assessment and stance, used on several screens.
+// Color and icon for each assessment and stance. The words come from the translations.
 import type { Assessment, Stance } from '../models/types';
 import type { Colors } from './theme';
 
-export const assessmentStyle: Record<Assessment, { label: string; color: keyof Colors }> = {
-  supported: { label: 'Supported by the evidence', color: 'green' },
-  contradicted: { label: 'Contradicted by the evidence', color: 'red' },
-  mixed: { label: 'Mixed evidence', color: 'amber' },
-  insufficient: { label: 'Insufficient evidence', color: 'textMuted' },
-};
+export const assessmentStyle = {
+  supported: { color: 'green', icon: 'checkmark-circle' },
+  contradicted: { color: 'red', icon: 'close-circle' },
+  mixed: { color: 'amber', icon: 'git-compare' },
+  insufficient: { color: 'textMuted', icon: 'help-circle' },
+  answered: { color: 'cyan', icon: 'bulb' },
+} as const satisfies Record<Assessment, { color: keyof Colors; icon: string }>;
 
-export const stanceStyle: Record<Stance, { label: string; color: keyof Colors }> = {
-  supporting: { label: 'Supporting', color: 'green' },
-  opposing: { label: 'Opposing', color: 'red' },
-  neutral: { label: 'Neutral', color: 'textMuted' },
-};
+export const stanceColor = {
+  supporting: 'green',
+  opposing: 'red',
+  neutral: 'textMuted',
+} as const satisfies Record<Stance, keyof Colors>;

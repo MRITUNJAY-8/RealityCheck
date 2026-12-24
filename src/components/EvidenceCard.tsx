@@ -1,7 +1,8 @@
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import type { Evidence } from '../models/types';
-import { stanceStyle } from '../theme/labels';
+import { useLanguage } from '../i18n/LanguageContext';
+import { stanceColor } from '../theme/labels';
 import { fontSize, radius, spacing } from '../theme/theme';
 import { isWebLink } from '../utils/links';
 import { createStyles, useColors } from '../theme/ThemeContext';
@@ -9,13 +10,13 @@ import { createStyles, useColors } from '../theme/ThemeContext';
 export function EvidenceCard({ item }: { item: Evidence }) {
   const styles = useStyles();
   const colors = useColors();
-  const { label, color: colorName } = stanceStyle[item.stance];
+  const { t } = useLanguage();
   const url = item.url;
-  const color = colors[colorName];
+  const color = colors[stanceColor[item.stance]];
 
   return (
     <View style={[styles.card, { borderLeftColor: color }]}>
-      <Text style={[styles.stance, { color }]}>{label.toUpperCase()}</Text>
+      <Text style={[styles.stance, { color }]}>{t(item.stance).toUpperCase()}</Text>
       <Text style={styles.title}>{item.title}</Text>
       <Text style={styles.source}>{item.source}</Text>
       <Text style={styles.description}>{item.description}</Text>
@@ -24,7 +25,7 @@ export function EvidenceCard({ item }: { item: Evidence }) {
           <Text style={styles.link}>{url}</Text>
         </Pressable>
       ) : (
-        <Text style={styles.source}>No link provided</Text>
+        <Text style={styles.source}>{t('noLink')}</Text>
       )}
     </View>
   );
@@ -37,8 +38,10 @@ const useStyles = createStyles((colors) => ({
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderLeftWidth: 4,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  stance: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  stance: { fontSize: 12, fontWeight: '800' },
   title: { color: colors.text, fontSize: fontSize.heading, fontWeight: '700' },
   source: { color: colors.textMuted, fontSize: fontSize.small },
   description: { color: colors.text, fontSize: fontSize.body, lineHeight: 22 },

@@ -1,6 +1,6 @@
 // The shapes of our data. A "type" here is like a struct in C++.
 
-export type Assessment = 'supported' | 'contradicted' | 'mixed' | 'insufficient';
+export type Assessment = 'supported' | 'contradicted' | 'mixed' | 'insufficient' | 'answered';
 
 // Which way one piece of evidence points, compared with the claim.
 export type Stance = 'supporting' | 'opposing' | 'neutral';

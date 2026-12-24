@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import type { InvestigationSummary } from '../models/types';
+import { useLanguage } from '../i18n/LanguageContext';
 import { assessmentStyle } from '../theme/labels';
 import { createStyles, useColors } from '../theme/ThemeContext';
 import { fontSize, radius, spacing } from '../theme/theme';
@@ -16,31 +17,35 @@ type Props = {
 export function InvestigationCard({ item, onToggleSave, onDelete }: Props) {
   const styles = useStyles();
   const colors = useColors();
-  const { label, color } = assessmentStyle[item.assessment];
+  const { color, icon } = assessmentStyle[item.assessment];
+  const { t } = useLanguage();
 
   return (
     <Pressable
       accessibilityRole="button"
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       onPress={() => router.push(`/report/${item.id}`)}>
-      {item.isSample && <Text style={styles.badge}>DEMONSTRATION</Text>}
+      {item.isSample && <Text style={styles.badge}>{t('demo')}</Text>}
       <Text style={styles.claim}>{item.claim}</Text>
-      <Text style={[styles.assessment, { color: colors[color] }]}>{label}</Text>
+      <View style={styles.verdict}>
+        <Ionicons name={icon} size={18} color={colors[color]} />
+        <Text style={[styles.assessment, { color: colors[color] }]}>{t(item.assessment)}</Text>
+      </View>
       <View style={styles.footer}>
         <Text style={styles.meta}>
-          {item.evidenceCount} {item.evidenceCount === 1 ? 'piece' : 'pieces'} of evidence
+          {t('sources', item.evidenceCount)}
         </Text>
         {onToggleSave && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={item.isSaved ? 'Remove from saved' : 'Save report'}
+            accessibilityLabel={item.isSaved ? t('unsave') : t('save')}
             hitSlop={12}
             onPress={onToggleSave}>
             <Ionicons name={item.isSaved ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.blue} />
           </Pressable>
         )}
         {onDelete && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Delete report" hitSlop={12} onPress={onDelete}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('delete')} hitSlop={12} onPress={onDelete}>
             <Ionicons name="trash-outline" size={22} color={colors.textMuted} />
           </Pressable>
         )}
@@ -59,9 +64,10 @@ const useStyles = createStyles((colors) => ({
     borderRadius: radius.lg,
   },
   pressed: { opacity: 0.7 },
-  badge: { color: colors.violet, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  badge: { color: colors.violet, fontSize: 12, fontWeight: '800' },
   claim: { color: colors.text, fontSize: fontSize.heading, fontWeight: '700', lineHeight: 24 },
   assessment: { fontSize: fontSize.body, fontWeight: '600' },
+  verdict: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   meta: { flex: 1, color: colors.textMuted, fontSize: fontSize.small },
 }));

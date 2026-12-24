@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
 
+import { useLanguage } from '../i18n/LanguageContext';
 import { getSetting } from '../database/settingsRepository';
 import { darkColors, fontSize, spacing } from '../theme/theme';
 import { FadeIn } from './FadeIn';
@@ -14,13 +15,15 @@ const SHOW_MS = 1500;
 // launch it also opens the introduction underneath before fading.
 export function LaunchScreen() {
   const db = useSQLiteContext();
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(true);
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const timer = setTimeout(async () => {
       try {
-        if ((await getSetting(db, 'onboarded')) !== 'yes') router.push('/onboarding');
+        if (!(await getSetting(db, 'language'))) router.push('/language');
+        else if ((await getSetting(db, 'onboarded')) !== 'yes') router.push('/onboarding');
       } catch (error) {
         console.error('Could not check for first launch', error);
       }
@@ -40,7 +43,7 @@ export function LaunchScreen() {
         <Text style={styles.name}>RealityCheck</Text>
       </FadeIn>
       <FadeIn delay={450}>
-        <Text style={styles.tagline}>Don't just believe it. Investigate it.</Text>
+        <Text style={styles.tagline}>{t('tagline')}</Text>
       </FadeIn>
     </Animated.View>
   );

@@ -4,6 +4,10 @@ import { useCallback } from 'react';
 import { Text } from 'react-native';
 
 import { AI_LIMITATION } from '../../analysis/aiEngine';
+import { EvidenceMeter } from '../../components/EvidenceMeter';
+import { ReportActions } from '../../components/ReportActions';
+import { VerdictBadge } from '../../components/VerdictBadge';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { Button } from '../../components/Button';
 import { FadeIn } from '../../components/FadeIn';
 import { Screen } from '../../components/Screen';
@@ -12,10 +16,9 @@ import type { Db } from '../../database/db';
 import { deleteInvestigation, getInvestigation, setSaved } from '../../database/investigationRepository';
 import { useLoad } from '../../database/useLoad';
 import type { Evidence } from '../../models/types';
-import { assessmentStyle } from '../../theme/labels';
 import { fontSize } from '../../theme/theme';
 import { confirm, showError } from '../../utils/confirm';
-import { createStyles, useColors } from '../../theme/ThemeContext';
+import { createStyles } from '../../theme/ThemeContext';
 
 // One line per item, or a fallback when the list is empty.
 function List({ items, empty }: { items: string[]; empty: string }) {
@@ -28,33 +31,32 @@ const titlesOf = (evidence: Evidence[], stance: Evidence['stance']) =>
 
 export default function ReportScreen() {
   const styles = useStyles();
-  const colors = useColors();
+  const { t } = useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback((db: Db) => getInvestigation(db, Number(id)), [id]);
   const { data: report, failed, reload } = useLoad(load);
   const db = useSQLiteContext();
 
   if (!report) {
-    const text = failed ? 'Could not load this report.' : report === null ? 'This report no longer exists.' : 'Loading…';
     return (
       <Screen>
-        <Paragraph>{text}</Paragraph>
+        <Paragraph>{t(failed ? 'failed' : report === null ? 'gone' : 'loading')}</Paragraph>
       </Screen>
     );
   }
 
-  const { label, color: colorName } = assessmentStyle[report.assessment];
-  const color = colors[colorName];
-
   const reportId = report.id;
   const isSaved = report.isSaved;
+  const isAi = report.limitations.includes(AI_LIMITATION);
+  // AI reports keep fixed English notes in the database; show them translated.
+  const limitations = isAi ? [t('limAi'), t('limSources'), t('limExtracts')] : report.limitations;
 
   function toggleSave() {
     setSaved(db, reportId, !isSaved).then(reload).catch(showError);
   }
 
   function remove() {
-    confirm('Delete this report?', 'It will be permanently removed.', 'Delete', () => {
+    confirm(t('deleteTitle'), t('deleteText'), t('delete'), t('cancel'), () => {
       deleteInvestigation(db, reportId)
         .then(() => router.back())
         .catch(showError);
@@ -63,42 +65,44 @@ export default function ReportScreen() {
 
   return (
     <Screen>
-      <Text style={styles.badge}>
-        {report.isSample
-          ? 'DEMONSTRATION · PREPARED IN ADVANCE'
-          : report.limitations.includes(AI_LIMITATION)
-            ? 'AI-GENERATED · CHECK THE SOURCES'
-            : 'YOUR OWN EVIDENCE · NOT VERIFIED'}
-      </Text>
+      {(report.isSample || isAi) && <Text style={styles.badge}>{t(report.isSample ? 'demo' : 'aiBadge')}</Text>}
       <Text style={styles.claim}>{report.claim}</Text>
       <FadeIn delay={150}>
-        <Text style={[styles.assessment, { color }]}>{label}</Text>
+        <VerdictBadge assessment={report.assessment} />
       </FadeIn>
-      <Paragraph>{report.explanation}</Paragraph>
+      <Text style={styles.explanation}>{report.explanation}</Text>
+      <ReportActions report={report} />
 
-      <Section title="Supporting evidence">
-        <List items={titlesOf(report.evidence, 'supporting')} empty="None found." />
+      {report.evidence.length > 0 && (
+        <Section title={t('balance')}>
+          <EvidenceMeter evidence={report.evidence} />
+        </Section>
+      )}
+      <Section title={t('supporting')}>
+        <List items={titlesOf(report.evidence, 'supporting')} empty={t('noneFound')} />
       </Section>
-      <Section title="Opposing evidence">
-        <List items={titlesOf(report.evidence, 'opposing')} empty="None found." />
+      <Section title={t('opposing')}>
+        <List items={titlesOf(report.evidence, 'opposing')} empty={t('noneFound')} />
       </Section>
       {report.evidence.length > 0 && (
-        <Button label={`Explore evidence (${report.evidence.length})`} onPress={() => router.push(`/evidence/${id}`)} />
+        <Button label={`${t('explore')} (${report.evidence.length})`} onPress={() => router.push(`/evidence/${id}`)} />
       )}
-      <Section title="Uncertainties">
-        <List items={report.uncertainties} empty="None noted." />
+      {report.uncertainties.length > 0 && (
+        <Section title={t('uncertainties')}>
+          <List items={report.uncertainties} empty="" />
+        </Section>
+      )}
+      <Section title={t('limitations')}>
+        <List items={limitations} empty={t('noneFound')} />
       </Section>
-      <Section title="Important limitations">
-        <List items={report.limitations} empty="None noted." />
-      </Section>
-      <Button label={isSaved ? 'Remove from saved' : 'Save report'} secondary onPress={toggleSave} />
-      <Button label="Delete report" secondary onPress={remove} />
+      <Button label={t(isSaved ? 'unsave' : 'save')} secondary onPress={toggleSave} />
+      <Button label={t('delete')} secondary onPress={remove} />
     </Screen>
   );
 }
 
 const useStyles = createStyles((colors) => ({
-  badge: { color: colors.violet, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 29 },
-  assessment: { fontSize: fontSize.heading, fontWeight: '800' },
+  badge: { color: colors.violet, fontSize: 12, fontWeight: '800', textAlign: 'center' },
+  claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 32, textAlign: 'center' },
+  explanation: { color: colors.text, fontSize: fontSize.body + 1, lineHeight: 27 },
 }));

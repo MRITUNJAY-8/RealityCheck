@@ -9,7 +9,7 @@ export async function fetchWithTimeout(fetchFn: Fetch, url: string, options: Req
   try {
     return await fetchFn(url, { ...options, signal: controller.signal });
   } catch {
-    throw new AnalysisError('Could not connect. Check your internet connection and try again.');
+    throw new AnalysisError('errNetwork');
   } finally {
     clearTimeout(timer);
   }

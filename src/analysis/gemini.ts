@@ -50,18 +50,17 @@ export async function askGemini(
       try {
         return JSON.parse(text);
       } catch {
-        throw new AnalysisError('The AI gave an unreadable answer. Please try again.');
+        throw new AnalysisError('errAi', 'unreadable answer');
       }
     }
 
     status = response.status;
     const body = await response.text().catch(() => '');
     if (status === 401 || status === 403 || /api.?key/i.test(body)) {
-      throw new AnalysisError('Google did not accept your key. Check it in Settings.');
+      throw new AnalysisError('errKey');
     }
   }
 
-  if (status === 0) throw new AnalysisError('The AI did not answer in time. Check your internet and try again.');
-  if (status === 429) throw new AnalysisError("You've reached the free limit for now. Please try again later.");
-  throw new AnalysisError(`The AI service could not answer (error ${status}). Please try again later.`);
+  if (status === 429) throw new AnalysisError('errLimit');
+  throw new AnalysisError('errAi', `AI service error ${status}`);
 }

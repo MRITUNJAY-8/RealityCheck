@@ -18,8 +18,8 @@ export async function createInvestigation(db: Db, data: NewInvestigation): Promi
 
   const investigation = await db.runAsync(
     `INSERT INTO investigations
-       (claim_id, assessment, explanation, uncertainties, limitations, is_sample)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+       (claim_id, assessment, explanation, uncertainties, limitations, is_sample, reason)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [
       claim.lastInsertRowId,
       data.assessment,
@@ -27,6 +27,7 @@ export async function createInvestigation(db: Db, data: NewInvestigation): Promi
       JSON.stringify(data.uncertainties), // a list is stored as text
       JSON.stringify(data.limitations),
       data.isSample ? 1 : 0, // SQLite has no true/false type
+      data.reason ?? '',
     ],
   );
 
@@ -97,6 +98,7 @@ export async function listInvestigations(db: Db, filter: ListFilter = {}): Promi
 
 type ReportRow = Omit<SummaryRow, 'evidence_count'> & {
   explanation: string;
+  reason: string;
   uncertainties: string;
   limitations: string;
 };
@@ -130,6 +132,7 @@ export async function getInvestigation(db: Db, id: number): Promise<Investigatio
     claim: row.claim,
     assessment: row.assessment,
     explanation: row.explanation,
+    ...(row.reason ? { reason: row.reason } : {}),
     uncertainties: JSON.parse(row.uncertainties),
     limitations: JSON.parse(row.limitations),
     isSample: row.is_sample === 1,

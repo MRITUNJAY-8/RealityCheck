@@ -18,6 +18,7 @@ export type NewInvestigation = {
   claim: string;
   assessment: Assessment;
   explanation: string;
+  reason?: string; // why it is so, or where the belief comes from
   uncertainties: string[];
   limitations: string[];
   isSample: boolean;

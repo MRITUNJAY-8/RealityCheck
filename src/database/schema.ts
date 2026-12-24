@@ -3,7 +3,7 @@ import type { Db } from './db';
 import { createInvestigation } from './investigationRepository.ts';
 
 // Raise this number (and add a migration step) whenever the tables change.
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const CREATE_TABLES = `
   CREATE TABLE claims (
@@ -46,6 +46,12 @@ export async function initDatabase(db: Db, samples: NewInvestigation[]): Promise
   await db.withTransactionAsync(async () => {
     if (version < 1) {
       await db.execAsync(CREATE_TABLES);
+    }
+    // Version 3 adds the "why". It runs before the samples so they can be saved.
+    if (version < 3) {
+      await db.execAsync("ALTER TABLE investigations ADD COLUMN reason TEXT NOT NULL DEFAULT '';");
+    }
+    if (version < 1) {
       for (const sample of samples) {
         await createInvestigation(db, sample);
       }

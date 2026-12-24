@@ -7,6 +7,7 @@ export type AnalysisResult = {
   claim: string; // cleaned-up version
   assessment: Assessment;
   explanation: string;
+  reason?: string;
   evidence: Evidence[];
   uncertainties: string[];
   limitations: string[];

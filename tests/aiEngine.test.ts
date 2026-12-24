@@ -49,11 +49,14 @@ test('a verdict without matching evidence becomes insufficient', async () => {
   assert.notEqual(result.explanation, 'Why');
 });
 
-test('nothing found means no verdict is asked for', async () => {
-  const fake = fakeInternet({ empty: true });
-  const result = await fake.engine.analyze('Garlic prevents colds', () => {});
+test('nothing found gives no verdict but still explains why', async () => {
+  const result = await run({
+    empty: true,
+    verdict: { ...answer('supported', []), reason: 'Old homes had poor light.' },
+  });
   assert.equal(result.assessment, 'insufficient');
-  assert.equal(fake.calls(), 1);
+  assert.equal(result.explanation, 'none');
+  assert.equal(result.reason, 'Old homes had poor light.');
 });
 
 test('a bad key and a used-up limit give clear messages', async () => {

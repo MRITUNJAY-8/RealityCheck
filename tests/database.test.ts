@@ -106,7 +106,7 @@ test('an investigation is analyzed and saved', async () => {
 });
 
 test('upgrading from version 1 keeps existing data', async () => {
-  raw.exec('DROP TABLE settings; PRAGMA user_version = 1;');
+  raw.exec('DROP TABLE settings; ALTER TABLE investigations DROP COLUMN reason; PRAGMA user_version = 1;');
   await initDatabase(db, sampleInvestigations);
   await setSetting(db, 'theme', 'light');
   await setSetting(db, 'theme', 'system');
@@ -125,4 +125,9 @@ test('restoring samples only adds the missing ones', async () => {
 test('counts reports, including an empty database', async () => {
   await repo.clearAllInvestigations(db);
   assert.deepEqual(await repo.countInvestigations(db), { total: 0, saved: 0 });
+});
+
+test('the reason is saved and read back', async () => {
+  const id = await repo.createInvestigation(db, { ...sampleInvestigations[0], reason: 'Because of poor light.' });
+  assert.equal((await repo.getInvestigation(db, id))?.reason, 'Because of poor light.');
 });

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AI_LIMITATION } from '../../analysis/aiEngine';
 import { EvidenceMeter } from '../../components/EvidenceMeter';
@@ -16,7 +16,7 @@ import type { Db } from '../../database/db';
 import { deleteInvestigation, getInvestigation, setSaved } from '../../database/investigationRepository';
 import { useLoad } from '../../database/useLoad';
 import type { Evidence } from '../../models/types';
-import { fontSize } from '../../theme/theme';
+import { fontSize, radius, spacing } from '../../theme/theme';
 import { confirm, showError } from '../../utils/confirm';
 import { createStyles } from '../../theme/ThemeContext';
 
@@ -71,6 +71,13 @@ export default function ReportScreen() {
         <VerdictBadge assessment={report.assessment} />
       </FadeIn>
       <Text style={styles.explanation}>{report.explanation}</Text>
+      {report.reason && (
+        <View style={styles.why}>
+          <Text style={styles.whyTitle}>💡 {t('why')}</Text>
+          <Text style={styles.explanation}>{report.reason}</Text>
+          <Paragraph>{t('whyNote')}</Paragraph>
+        </View>
+      )}
       <ReportActions report={report} />
 
       {report.evidence.length > 0 && (
@@ -105,4 +112,13 @@ const useStyles = createStyles((colors) => ({
   badge: { color: colors.violet, fontSize: 12, fontWeight: '800', textAlign: 'center' },
   claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 32, textAlign: 'center' },
   explanation: { color: colors.text, fontSize: fontSize.body + 1, lineHeight: 27 },
+  why: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.cyan,
+    backgroundColor: colors.surface,
+  },
+  whyTitle: { color: colors.cyan, fontSize: fontSize.heading, fontWeight: '800' },
 }));

@@ -1,0 +1,86 @@
+// Runs the real database code on the Mac, using Node's built-in SQLite.
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+
+import { sampleInvestigations } from '../src/data/sampleInvestigations.ts';
+import type { Db } from '../src/database/db.ts';
+import * as repo from '../src/database/investigationRepository.ts';
+import { initDatabase } from '../src/database/schema.ts';
+
+let raw: DatabaseSync;
+let db: Db;
+
+beforeEach(async () => {
+  raw = new DatabaseSync(':memory:');
+  db = {
+    execAsync: async (sql) => raw.exec(sql),
+    runAsync: async (sql, params) => {
+      const r = raw.prepare(sql).run(...params);
+      return { lastInsertRowId: Number(r.lastInsertRowid), changes: Number(r.changes) };
+    },
+    getFirstAsync: async <T>(sql: string, params: (string | number | null)[]) =>
+      (raw.prepare(sql).get(...params) ?? null) as T | null,
+    getAllAsync: async <T>(sql: string, params: (string | number | null)[]) =>
+      raw.prepare(sql).all(...params) as T[],
+    withTransactionAsync: async (task) => {
+      raw.exec('BEGIN');
+      try {
+        await task();
+        raw.exec('COMMIT');
+      } catch (error) {
+        raw.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+  await initDatabase(db, sampleInvestigations);
+});
+
+const count = (table: string) => Number(raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()!.n);
+
+test('samples are added once, even if the app restarts', async () => {
+  await initDatabase(db, sampleInvestigations);
+  assert.equal((await repo.listInvestigations(db)).length, sampleInvestigations.length);
+});
+
+test('a report reads back exactly as saved', async () => {
+  const id = await repo.createInvestigation(db, sampleInvestigations[0]);
+  const report = await repo.getInvestigation(db, id);
+  assert.ok(report);
+  const { id: _id, createdAt, isSaved, ...saved } = report;
+  assert.deepEqual({ ...saved, evidence: saved.evidence.map((e) => ({ ...e })) }, sampleInvestigations[0]);
+  assert.equal(isSaved, false);
+});
+
+test('search ignores case and treats % literally', async () => {
+  assert.equal((await repo.listInvestigations(db, { search: 'KNUCKLES' })).length, 1);
+  assert.equal((await repo.listInvestigations(db, { search: '%' })).length, 0);
+});
+
+test('search text cannot run as SQL', async () => {
+  await repo.listInvestigations(db, { search: "'; DROP TABLE claims; --" });
+  assert.equal(count('claims'), sampleInvestigations.length);
+});
+
+test('filtering by saved and by assessment', async () => {
+  const [first] = await repo.listInvestigations(db);
+  await repo.setSaved(db, first.id, true);
+  assert.deepEqual((await repo.listInvestigations(db, { savedOnly: true })).map((i) => i.id), [first.id]);
+  assert.equal((await repo.listInvestigations(db, { assessment: 'mixed' })).length, 0);
+});
+
+test('deleting removes the claim and its evidence', async () => {
+  const before = count('evidence');
+  const [first] = await repo.listInvestigations(db);
+  await repo.deleteInvestigation(db, first.id);
+  assert.equal(await repo.getInvestigation(db, first.id), null);
+  assert.equal(count('claims'), sampleInvestigations.length - 1);
+  assert.equal(count('evidence'), before - first.evidenceCount);
+});
+
+test('clear removes everything and samples do not come back', async () => {
+  await repo.clearAllInvestigations(db);
+  await initDatabase(db, sampleInvestigations);
+  assert.equal(count('claims') + count('investigations') + count('evidence'), 0);
+});

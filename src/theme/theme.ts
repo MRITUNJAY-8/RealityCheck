@@ -7,6 +7,9 @@ export const colors = {
   violet: '#8B5CF6',
   text: '#F2F4FA',
   textMuted: '#98A1B8',
+  green: '#34D399',
+  red: '#F87171',
+  amber: '#FBBF24',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };

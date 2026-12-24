@@ -11,13 +11,28 @@ import { FadeIn } from '../components/FadeIn';
 import { KeySetup } from '../components/KeySetup';
 import { Scanner } from '../components/Scanner';
 import { Screen } from '../components/Screen';
-import { Paragraph } from '../components/Section';
+import { Paragraph, Section } from '../components/Section';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { Key } from '../i18n/strings';
+import type { Db } from '../database/db';
+import { getInvestigation } from '../database/investigationRepository';
+import { getSetting, setSetting } from '../database/settingsRepository';
 import { getApiKey } from '../services/apiKey';
 import { runInvestigation } from '../services/investigationService';
 import { createStyles } from '../theme/ThemeContext';
 import { fontSize, spacing } from '../theme/theme';
+import { addResult, judgeGuess, readScore, type Guess } from '../utils/score';
+
+// Updates the score if a guess was made. Returns "yes", "no" or "" for the report.
+async function recordGuess(db: Db, id: number, guess: Guess | null): Promise<string> {
+  if (!guess) return '';
+  const report = await getInvestigation(db, id);
+  const won = report && judgeGuess(guess, report.assessment);
+  if (won === null || won === undefined) return '';
+  const score = readScore(await getSetting(db, 'score'));
+  await setSetting(db, 'score', JSON.stringify(addResult(score, won)));
+  return won ? 'yes' : 'no';
+}
 
 export default function InvestigateScreen() {
   const styles = useStyles();
@@ -34,6 +49,8 @@ export default function InvestigateScreen() {
   // Remembers whether this screen is still open, and whether a run is in progress.
   const isOpen = useRef(true);
   const busy = useRef(false);
+  const [guess, setGuess] = useState<Guess | null>(null);
+  const guessRef = useRef<Guess | null>(null); // the newest guess, for the running search
 
   const start = useCallback(async () => {
     if (busy.current) return;
@@ -53,7 +70,8 @@ export default function InvestigateScreen() {
       const id = await runInvestigation(db, engine, claim, (stage) =>
         setStages((previous) => [...previous, stage]),
       );
-      if (isOpen.current) router.replace(`/report/${id}`);
+      const won = await recordGuess(db, id, guessRef.current);
+      if (isOpen.current) router.replace({ pathname: '/report/[id]', params: { id: String(id), won } });
     } catch (problem) {
       console.warn('Investigation failed', problem);
       setError(problem instanceof AnalysisError ? problem.key : 'failed');
@@ -76,6 +94,21 @@ export default function InvestigateScreen() {
       <Text style={styles.claim}>{claim}</Text>
       {needsKey && <KeySetup onSaved={start} />}
       {!needsKey && !error && <Scanner />}
+      {!needsKey && !error && (
+        <Section title={`🤔 ${t('guessTitle')}`}>
+          {(['true', 'false'] as const).map((value) => (
+            <Button
+              key={value}
+              label={t(value === 'true' ? 'guessTrue' : 'guessFalse')}
+              secondary={guess !== value}
+              onPress={() => {
+                guessRef.current = value;
+                setGuess(value);
+              }}
+            />
+          ))}
+        </Section>
+      )}
       {stages.map((stage) => (
         <FadeIn key={stage.id}>
           <View style={styles.stage}>

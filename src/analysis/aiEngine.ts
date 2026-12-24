@@ -12,7 +12,7 @@ export const AI_LIMITATION = 'This verdict was written by AI and can be wrong. O
 
 const LIMITATIONS = [
   AI_LIMITATION,
-  'Only Wikipedia and research papers were searched, not news or social media.',
+  'Only an encyclopedia and research papers were searched, not news or social media.',
   'The AI read short extracts, not the full articles.',
 ];
 
@@ -62,6 +62,7 @@ Rules:
 - "explanation": 2 to 4 plain sentences.
 - Write "explanation", "reason", every "uncertainties" item and every "summary" in ${language}, using its own script.
   Do not use any other language for them. Keep the "verdict" and "stance" words in English.
+- Do not mention the names of websites or databases; say "an encyclopedia" or "research".
 - Never state a percentage of certainty or accuracy.
 Claim: ${JSON.stringify(claim)}
 Articles:

@@ -16,7 +16,7 @@ const WAIT_MS = 25000;
 export async function askGemini(
   fetchFn: Fetch,
   apiKey: string,
-  instructions: string,
+  instructions: string | object[], // text, or text with a picture
   schema: object,
 ): Promise<any> {
   let status = 0;

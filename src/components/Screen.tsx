@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { Children, isValidElement, useRef, type ReactNode } from 'react';
+import { Animated, KeyboardAvoidingView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createStyles, useColors } from '../theme/ThemeContext';
 import { fontSize, spacing } from '../theme/theme';
+import { ScrollReveal } from './ScrollReveal';
 
 type ScreenProps = {
   title?: string; // leave out on screens that already have a header bar
@@ -16,6 +17,7 @@ type ScreenProps = {
 export function Screen({ title, subtitle, children }: ScreenProps) {
   const styles = useStyles();
   const colors = useColors();
+  const scrollY = useRef(new Animated.Value(0)).current; // how far down we are
 
   return (
     <LinearGradient
@@ -25,11 +27,19 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
       style={styles.fill}>
       <SafeAreaView style={styles.fill} edges={title ? ['top'] : ['bottom']}>
         <KeyboardAvoidingView style={styles.fill} behavior="padding">
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Animated.ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            scrollEventThrottle={16}
+            onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}>
             {title && <Text style={styles.title}>{title}</Text>}
             {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-            {children}
-          </ScrollView>
+            {Children.toArray(children).map((child, index) => (
+              <ScrollReveal key={isValidElement(child) ? child.key : index} scrollY={scrollY}>
+                {child}
+              </ScrollReveal>
+            ))}
+          </Animated.ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </LinearGradient>

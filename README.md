@@ -15,6 +15,11 @@ RealityCheck is a mobile app for examining factual claims. Type a claim and the 
 - Glowing space-style design with a scanning animation
 - Real sources with links, labelled as supporting, opposing or neutral
 - Explanation, uncertainties and limitations, without made-up accuracy percentages
+- Guess-the-verdict game with a score and levels
+- Myth of the day and myths by topic
+- Follow-up questions and "explain it simply"
+- Check the claim inside a screenshot or photo (the chosen picture is sent to Google)
+- Animations as you scroll
 - Local history with search, filters, saving and deleting
 - Three clearly labelled demonstration reports with real references
 - Dark, light and match-phone themes

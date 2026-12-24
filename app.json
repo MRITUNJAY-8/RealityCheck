@@ -30,7 +30,14 @@
           "backgroundColor": "#0C0E14"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "realitycheck",
     "backgroundColor": "#0C0E14",

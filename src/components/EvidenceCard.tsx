@@ -4,6 +4,7 @@ import type { Evidence } from '../models/types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { stanceColor } from '../theme/labels';
 import { fontSize, radius, spacing } from '../theme/theme';
+import { sourceName } from '../utils/sourceName';
 import { isWebLink } from '../utils/links';
 import { createStyles, useColors } from '../theme/ThemeContext';
 
@@ -18,11 +19,11 @@ export function EvidenceCard({ item }: { item: Evidence }) {
     <View style={[styles.card, { borderLeftColor: color }]}>
       <Text style={[styles.stance, { color }]}>{t(item.stance).toUpperCase()}</Text>
       <Text style={styles.title}>{item.title}</Text>
-      <Text style={styles.source}>{item.source}</Text>
+      <Text style={styles.source}>{sourceName(item.source, t)}</Text>
       <Text style={styles.description}>{item.description}</Text>
       {url && isWebLink(url) ? (
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url)}>
-          <Text style={styles.link}>{url}</Text>
+          <Text style={styles.link}>{t('openSource')} ↗</Text>
         </Pressable>
       ) : (
         <Text style={styles.source}>{t('noLink')}</Text>

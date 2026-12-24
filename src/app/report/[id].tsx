@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { AI_LIMITATION } from '../../analysis/aiEngine';
 import { EvidenceMeter } from '../../components/EvidenceMeter';
+import { FollowUpBox } from '../../components/FollowUpBox';
 import { ReportActions } from '../../components/ReportActions';
 import { VerdictBadge } from '../../components/VerdictBadge';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -18,6 +19,7 @@ import { useLoad } from '../../database/useLoad';
 import type { Evidence } from '../../models/types';
 import { fontSize, radius, spacing } from '../../theme/theme';
 import { confirm, showError } from '../../utils/confirm';
+import { sourceName } from '../../utils/sourceName';
 import { createStyles } from '../../theme/ThemeContext';
 
 // One line per item, or a fallback when the list is empty.
@@ -27,12 +29,12 @@ function List({ items, empty }: { items: string[]; empty: string }) {
 }
 
 const titlesOf = (evidence: Evidence[], stance: Evidence['stance']) =>
-  evidence.filter((e) => e.stance === stance).map((e) => `${e.title} (${e.source})`);
+  evidence.filter((e) => e.stance === stance);
 
 export default function ReportScreen() {
   const styles = useStyles();
   const { t } = useLanguage();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, won } = useLocalSearchParams<{ id: string; won?: string }>();
   const load = useCallback((db: Db) => getInvestigation(db, Number(id)), [id]);
   const { data: report, failed, reload } = useLoad(load);
   const db = useSQLiteContext();
@@ -46,6 +48,7 @@ export default function ReportScreen() {
   }
 
   const reportId = report.id;
+  const describe = (e: Evidence) => `${e.title} (${sourceName(e.source, t)})`;
   const isSaved = report.isSaved;
   const isAi = report.limitations.includes(AI_LIMITATION);
   // AI reports keep fixed English notes in the database; show them translated.
@@ -67,6 +70,7 @@ export default function ReportScreen() {
     <Screen>
       {(report.isSample || isAi) && <Text style={styles.badge}>{t(report.isSample ? 'demo' : 'aiBadge')}</Text>}
       <Text style={styles.claim}>{report.claim}</Text>
+      {!!won && <Text style={styles.guess}>{t(won === 'yes' ? 'guessRight' : 'guessWrong')}</Text>}
       <FadeIn delay={150}>
         <VerdictBadge assessment={report.assessment} />
       </FadeIn>
@@ -79,6 +83,7 @@ export default function ReportScreen() {
         </View>
       )}
       <ReportActions report={report} />
+      {!report.isSample && <FollowUpBox report={report} />}
 
       {report.evidence.length > 0 && (
         <Section title={t('balance')}>
@@ -86,10 +91,10 @@ export default function ReportScreen() {
         </Section>
       )}
       <Section title={t('supporting')}>
-        <List items={titlesOf(report.evidence, 'supporting')} empty={t('noneFound')} />
+        <List items={titlesOf(report.evidence, 'supporting').map(describe)} empty={t('noneFound')} />
       </Section>
       <Section title={t('opposing')}>
-        <List items={titlesOf(report.evidence, 'opposing')} empty={t('noneFound')} />
+        <List items={titlesOf(report.evidence, 'opposing').map(describe)} empty={t('noneFound')} />
       </Section>
       {report.evidence.length > 0 && (
         <Button label={`${t('explore')} (${report.evidence.length})`} onPress={() => router.push(`/evidence/${id}`)} />
@@ -109,6 +114,7 @@ export default function ReportScreen() {
 }
 
 const useStyles = createStyles((colors) => ({
+  guess: { color: colors.amber, fontSize: fontSize.heading, fontWeight: '800', textAlign: 'center' },
   badge: { color: colors.violet, fontSize: 12, fontWeight: '800', textAlign: 'center' },
   claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 32, textAlign: 'center' },
   explanation: { color: colors.text, fontSize: fontSize.body + 1, lineHeight: 27 },

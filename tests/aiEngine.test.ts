@@ -1,0 +1,66 @@
+// Uses a pretend internet, so no real key or connection is needed.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { createAiEngine } from '../src/analysis/aiEngine.ts';
+import { validateClaim } from '../src/analysis/text.ts';
+import { isWebLink } from '../src/utils/links.ts';
+
+const reply = (data: unknown) => new Response(JSON.stringify(data));
+const aiReply = (answer: unknown) =>
+  reply({ steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify(answer) }] }] });
+
+type Options = { verdict?: unknown; empty?: boolean; aiStatus?: number };
+
+function fakeInternet({ verdict, empty, aiStatus }: Options) {
+  let aiCalls = 0;
+  const fetchFn = (async (url: string) => {
+    if (url.includes('googleapis')) {
+      if (aiStatus) return new Response('error', { status: aiStatus });
+      return aiReply(++aiCalls === 1 ? { queries: ['garlic cold'] } : verdict);
+    }
+    if (url.includes('wikipedia')) {
+      return reply(empty ? {} : { query: { pages: { 1: { pageid: 1, index: 1, title: 'Garlic', extract: 'Text' } } } });
+    }
+    return reply({ resultList: { result: [] } });
+  }) as typeof fetch;
+  return { engine: createAiEngine('test-key', fetchFn), calls: () => aiCalls };
+}
+
+const run = (options: Options) => fakeInternet(options).engine.analyze('Garlic prevents colds', () => {});
+const answer = (verdict: string, evidence: unknown[]) => ({ verdict, explanation: 'Why', uncertainties: [], evidence });
+
+test('links come from the search, and made-up article numbers are dropped', async () => {
+  const result = await run({
+    verdict: answer('contradicted', [
+      { article: 1, stance: 'opposing', summary: 'No' },
+      { article: 9, stance: 'opposing', summary: 'Invented' },
+    ]),
+  });
+  assert.equal(result.assessment, 'contradicted');
+  assert.deepEqual(result.evidence.map((e) => e.url), ['https://en.wikipedia.org/?curid=1']);
+});
+
+test('a verdict without matching evidence becomes insufficient', async () => {
+  const result = await run({ verdict: answer('supported', []) });
+  assert.equal(result.assessment, 'insufficient');
+  assert.notEqual(result.explanation, 'Why');
+});
+
+test('nothing found means no verdict is asked for', async () => {
+  const fake = fakeInternet({ empty: true });
+  const result = await fake.engine.analyze('Garlic prevents colds', () => {});
+  assert.equal(result.assessment, 'insufficient');
+  assert.equal(fake.calls(), 1);
+});
+
+test('a bad key and a used-up limit give clear messages', async () => {
+  await assert.rejects(run({ aiStatus: 403 }), /did not accept your key/);
+  await assert.rejects(run({ aiStatus: 429 }), /free limit/);
+});
+
+test('claim and link checks', () => {
+  assert.ok(validateClaim('hi'));
+  assert.equal(validateClaim('Garlic prevents colds'), null);
+  assert.equal(isWebLink('javascript:alert(1)'), false);
+});

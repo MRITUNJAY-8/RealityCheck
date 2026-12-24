@@ -29,7 +29,8 @@
           "imageWidth": 200,
           "backgroundColor": "#0C0E14"
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "realitycheck",
     "backgroundColor": "#0C0E14",

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { validateClaim, MAX_CLAIM_LENGTH } from '../../analysis/ruleBasedEngine';
+import { MAX_CLAIM_LENGTH, validateClaim } from '../../analysis/text';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { InvestigationCard } from '../../components/InvestigationCard';
@@ -32,7 +32,7 @@ export default function HomeScreen() {
 
   return (
     <Screen title="RealityCheck" subtitle="Don't just believe it. Investigate it.">
-      <Paragraph>Welcome. Enter a claim below and examine the evidence for yourself.</Paragraph>
+      <Paragraph>Enter a claim. RealityCheck searches for evidence and gives you a verdict with its sources.</Paragraph>
       <Field
         label="Which claim do you want to examine?"
         placeholder="Type or paste a claim"
@@ -45,7 +45,7 @@ export default function HomeScreen() {
         maxLength={MAX_CLAIM_LENGTH}
       />
       {error && <Paragraph>{error}</Paragraph>}
-      <Button label="Investigate" onPress={investigate} />
+      <Button label="Check this claim" onPress={investigate} />
 
       <Section title="Try an example">
         {EXAMPLES.map((example) => (

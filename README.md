@@ -2,39 +2,39 @@
 
 **Don't just believe it. Investigate it.**
 
-RealityCheck is a mobile app for examining factual claims. You enter a claim, add the evidence you find, and the app organizes it, points out what is missing and gives a transparent, rule-based assessment. Everything stays on your phone.
+RealityCheck is a mobile app for examining factual claims. Type a claim and the app searches Wikipedia and research papers, then Google's Gemini AI reads what was found and gives a verdict with its sources.
 
-> RealityCheck does **not** search the internet, verify sources or use AI. It helps you weigh evidence that you supply.
+> The verdict is AI-generated and can be wrong. Open the sources to check it.
 
 ## Features
 
-- Claim input with examples and recent investigations
-- Evidence entry: title, source, description, link, and supporting / opposing / neutral
-- Rule-based analysis with visible steps
-- Assessment with explanation, uncertainties and limitations, without made-up accuracy percentages
-- Evidence explorer with links to sources
+- Type a claim and get an automatic verdict: supported, contradicted, mixed or insufficient
+- Real sources with links, labelled as supporting, opposing or neutral
+- Explanation, uncertainties and limitations, without made-up accuracy percentages
 - Local history with search, filters, saving and deleting
 - Three clearly labelled demonstration reports with real references
 - Dark, light and match-phone themes
 - Launch screen, onboarding and animations
-- No account, no server, no paid service
+- No server of its own and no paid service
+
+## Setup inside the app
+
+Automatic verdicts need your own free [Google AI Studio](https://aistudio.google.com/apikey) key (age 18 or older), entered once in the app. It is stored encrypted on the phone and is not part of this repository.
+
+**Privacy:** claims are sent to Google, Wikipedia and Europe PMC. On Google's free tier, content may be used to improve its products and reviewed by people, so do not enter personal information.
 
 ## Screenshots
 
 _To be added._
 
-## How the assessment works
+## How the verdict works
 
-| Evidence added | Result |
-|---|---|
-| None, or only neutral | Insufficient evidence |
-| One side only, from 1 source | Insufficient evidence |
-| One side only, from 2 or more sources | Supported or Contradicted |
-| Both sides | Mixed evidence |
+1. The AI turns the claim into short search queries.
+2. The app searches Wikipedia and Europe PMC.
+3. The AI judges the claim using only the articles found.
+4. The app checks the answer: titles and links come only from the search, and a verdict with no matching source becomes "insufficient".
 
-The engine also flags absolute wording ("always", "never"), unnamed experts, missing links and evidence that shares no keywords with the claim.
-
-The demonstration reports were written by hand from their sources, so their assessments can differ from what the rules alone would produce.
+The demonstration reports were written by hand from their sources.
 
 ## Technology
 
@@ -43,7 +43,8 @@ The demonstration reports were written by hand from their sources, so their asse
 | Framework | React Native with Expo (SDK 58) |
 | Language | TypeScript (strict) |
 | Navigation | Expo Router |
-| Storage | SQLite (`expo-sqlite`) |
+| Storage | SQLite (`expo-sqlite`), encrypted key storage (`expo-secure-store`) |
+| Search and AI | Wikipedia, Europe PMC, Google Gemini API |
 | Tests | Node's built-in test runner and SQLite |
 
 ## Getting started
@@ -59,7 +60,7 @@ npx expo start
 
 Scan the QR code with Expo Go. The phone and computer must be on the same Wi-Fi network.
 
-No environment variables, API keys or `.env` file are needed.
+No environment variables or `.env` file are needed.
 
 ### Checks
 
@@ -85,35 +86,27 @@ src/
   theme/        colours, spacing, dark and light themes
   models/       TypeScript data types
   database/     SQLite schema, migrations and queries
-  analysis/     rule-based engine behind a replaceable interface
-  services/     runs an analysis and saves the report
-  utils/        form checks and confirmation dialogs
+  analysis/     search, AI request and verdict checks
+  services/     saving reports and the API key
+  utils/        links and confirmation dialogs
   data/         demonstration reports
-tests/          engine, database and form tests
+tests/          engine and database tests
 scripts/        draws the logo and icons
 ```
 
-A claim travels from a screen to the service, the analysis engine, the database and then the report screen.
-
 ## Known limitations
 
-- No internet search or automatic source checking.
-- Sources are counted, not weighed for quality. One weak opposing source makes a result "Mixed".
-- The user decides whether evidence supports or opposes a claim.
-- Keyword matching is basic and mainly suited to English.
-- Reports cannot be edited after they are saved.
-- Unsaved evidence is lost if you leave the investigation screen.
+- Needs internet and a personal free key; free usage limits apply.
+- Searches only Wikipedia and Europe PMC (mostly medical research), so news and viral posts are often "insufficient".
+- The AI reads short extracts and can misjudge them.
 - Data exists only on the device, with no backup or export.
 - Developed and tried on Android. iOS has not been tested.
 - Screens have no automated tests.
 
 ## Roadmap
 
-- Edit a report and add evidence later
+- More sources, such as published fact checks and news
 - Export and share reports
-- Weigh sources by type, such as systematic review or blog
-- Better keyword matching and more languages
-- Optional AI provider behind the existing `AnalysisEngine` interface
 - iOS testing
 
 ## How it was built

@@ -4,11 +4,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { View } from 'react-native';
 
 import { Button } from '../../components/Button';
+import { KeySetup } from '../../components/KeySetup';
 import { Screen } from '../../components/Screen';
 import { Paragraph, Section } from '../../components/Section';
 import { sampleInvestigations } from '../../data/sampleInvestigations';
 import { clearAllInvestigations, countInvestigations, restoreSamples } from '../../database/investigationRepository';
 import { useLoad } from '../../database/useLoad';
+import { getApiKey, removeApiKey } from '../../services/apiKey';
 import { createStyles, useTheme, type ThemeChoice } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/theme';
 import { confirm, showError } from '../../utils/confirm';
@@ -19,11 +21,20 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
   { value: 'system', label: 'Match phone' },
 ];
 
+const loadHasKey = async () => !!(await getApiKey());
+
 export default function SettingsScreen() {
   const styles = useStyles();
   const db = useSQLiteContext();
   const { choice, setChoice } = useTheme();
   const { data: counts, reload } = useLoad(countInvestigations);
+  const { data: hasKey, reload: reloadKey } = useLoad(loadHasKey);
+
+  function removeKey() {
+    confirm('Remove your key?', 'New claims cannot be checked until you add a key again.', 'Remove', () => {
+      removeApiKey().then(reloadKey).catch(showError);
+    });
+  }
 
   function clearHistory() {
     confirm(
@@ -38,6 +49,14 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Settings">
+      {hasKey === false && <KeySetup onSaved={reloadKey} />}
+      {hasKey && (
+        <Section title="Automatic verdicts">
+          <Paragraph>On. Your Google key is stored securely on this phone.</Paragraph>
+          <Button label="Remove key" secondary onPress={removeKey} />
+        </Section>
+      )}
+
       <Section title="Theme">
         <View style={styles.row}>
           {THEMES.map(({ value, label }) => (
@@ -48,7 +67,7 @@ export default function SettingsScreen() {
 
       <Section title="Your data">
         <Paragraph>
-          {counts ? `${counts.total} reports on this phone, ${counts.saved} saved.` : 'Counting…'} Nothing is uploaded.
+          {counts ? `${counts.total} reports on this phone, ${counts.saved} saved.` : 'Counting…'} Reports stay on this phone.
         </Paragraph>
         <Button
           label="Restore demonstrations"
@@ -64,8 +83,8 @@ export default function SettingsScreen() {
         <Button label="Show introduction again" secondary onPress={() => router.push('/onboarding')} />
         <Paragraph>Don't just believe it. Investigate it.</Paragraph>
         <Paragraph>
-          RealityCheck helps you organize and weigh the evidence behind a claim using simple rules. It does not search
-          the internet, verify sources or use AI.
+          RealityCheck searches Wikipedia and research papers for a claim, then Google's Gemini AI reads what was found
+          and gives a verdict. It can be wrong, so check the sources.
         </Paragraph>
         <Paragraph>Version {Constants.expoConfig?.version ?? 'unknown'}</Paragraph>
       </Section>

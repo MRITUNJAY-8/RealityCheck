@@ -1,27 +1,18 @@
 import type { Assessment, Evidence } from '../models/types';
 
-export type AnalysisInput = {
-  claim: string;
-  evidence: Evidence[]; // added by the user; the engine never invents any
-};
-
-// One step of the analysis, so the screen can show what happened.
+// One step of the analysis, so the screen can show what is happening.
 export type AnalysisStage = { title: string; detail: string };
 
 export type AnalysisResult = {
   claim: string; // cleaned-up version
-  keywords: string[];
-  parts: string[];
   assessment: Assessment;
   explanation: string;
+  evidence: Evidence[];
   uncertainties: string[];
   limitations: string[];
-  stages: AnalysisStage[];
 };
 
-// The "plug". A future AI provider only has to offer these two things,
-// and the rest of the app will not need to change.
+// The "plug": anything that can turn a claim into a result.
 export type AnalysisEngine = {
-  name: string;
-  analyze(input: AnalysisInput): Promise<AnalysisResult>;
+  analyze(claim: string, onStage: (stage: AnalysisStage) => void): Promise<AnalysisResult>;
 };

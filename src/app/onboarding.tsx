@@ -20,19 +20,19 @@ const SLIDES: Slide[] = [
     text: 'RealityCheck helps you stop and examine a claim before you accept or share it.',
   },
   {
-    icon: 'documents-outline',
-    title: 'Gather the evidence',
-    text: 'Add what you find, note who published it and whether it supports or opposes the claim.',
+    icon: 'search-outline',
+    title: 'Just type the claim',
+    text: 'The app searches Wikipedia and research papers for you. No need to collect evidence yourself.',
   },
   {
     icon: 'scale-outline',
-    title: 'See where it stands',
-    text: 'Simple, transparent rules show what is supported, what conflicts and what is still missing.',
+    title: 'Get a verdict with reasons',
+    text: 'See whether the sources support or contradict it, and open every source yourself.',
   },
   {
     icon: 'shield-checkmark-outline',
     title: 'Know the limits',
-    text: 'The app does not search the internet, verify sources or use AI. The judgement stays yours.',
+    text: 'The verdict is written by AI and can be wrong. Never enter private information.',
   },
 ];
 

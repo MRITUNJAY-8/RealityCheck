@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 
-import { ruleBasedEngine } from '../src/analysis/ruleBasedEngine.ts';
+import type { AnalysisEngine } from '../src/analysis/types.ts';
 import { sampleInvestigations } from '../src/data/sampleInvestigations.ts';
 import type { Db } from '../src/database/db.ts';
 import * as repo from '../src/database/investigationRepository.ts';
@@ -89,10 +89,20 @@ test('clear removes everything and samples do not come back', async () => {
 });
 
 test('an investigation is analyzed and saved', async () => {
-  const { id } = await runInvestigation(db, ruleBasedEngine, { claim: 'Eating garlic prevents colds', evidence: [] });
+  const engine: AnalysisEngine = {
+    analyze: async (claim) => ({
+      claim,
+      assessment: 'contradicted',
+      explanation: 'x',
+      evidence: sampleInvestigations[1].evidence,
+      uncertainties: [],
+      limitations: [],
+    }),
+  };
+  const id = await runInvestigation(db, engine, 'Garlic prevents colds', () => {});
   const report = await repo.getInvestigation(db, id);
-  assert.equal(report?.assessment, 'insufficient');
   assert.equal(report?.isSample, false);
+  assert.equal(report?.evidence.length, sampleInvestigations[1].evidence.length);
 });
 
 test('upgrading from version 1 keeps existing data', async () => {

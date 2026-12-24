@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 import { Text } from 'react-native';
 
+import { AI_LIMITATION } from '../../analysis/aiEngine';
 import { Button } from '../../components/Button';
 import { FadeIn } from '../../components/FadeIn';
 import { Screen } from '../../components/Screen';
@@ -63,7 +64,11 @@ export default function ReportScreen() {
   return (
     <Screen>
       <Text style={styles.badge}>
-        {report.isSample ? 'DEMONSTRATION · PREPARED IN ADVANCE' : 'RULE-BASED ANALYSIS · NOT INDEPENDENTLY VERIFIED'}
+        {report.isSample
+          ? 'DEMONSTRATION · PREPARED IN ADVANCE'
+          : report.limitations.includes(AI_LIMITATION)
+            ? 'AI-GENERATED · CHECK THE SOURCES'
+            : 'YOUR OWN EVIDENCE · NOT VERIFIED'}
       </Text>
       <Text style={styles.claim}>{report.claim}</Text>
       <FadeIn delay={150}>
@@ -72,10 +77,10 @@ export default function ReportScreen() {
       <Paragraph>{report.explanation}</Paragraph>
 
       <Section title="Supporting evidence">
-        <List items={titlesOf(report.evidence, 'supporting')} empty="None added." />
+        <List items={titlesOf(report.evidence, 'supporting')} empty="None found." />
       </Section>
       <Section title="Opposing evidence">
-        <List items={titlesOf(report.evidence, 'opposing')} empty="None added." />
+        <List items={titlesOf(report.evidence, 'opposing')} empty="None found." />
       </Section>
       {report.evidence.length > 0 && (
         <Button label={`Explore evidence (${report.evidence.length})`} onPress={() => router.push(`/evidence/${id}`)} />

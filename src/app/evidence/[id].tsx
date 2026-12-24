@@ -21,7 +21,7 @@ export default function EvidenceScreen() {
         <Paragraph>
           {report.isSample
             ? 'Summaries prepared in advance for this demonstration. Open the links to check them.'
-            : 'Entered by you. RealityCheck has not verified it.'}
+            : 'Sources found by search. The short summaries and labels may be AI-written, so open the links to check.'}
         </Paragraph>
       )}
       {report?.evidence.map((item, index) => (

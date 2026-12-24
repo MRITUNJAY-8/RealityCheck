@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import type { Evidence } from '../models/types';
 import { stanceStyle } from '../theme/labels';
 import { fontSize, radius, spacing } from '../theme/theme';
-import { isWebLink } from '../utils/evidenceForm';
+import { isWebLink } from '../utils/links';
 import { createStyles, useColors } from '../theme/ThemeContext';
 
 export function EvidenceCard({ item }: { item: Evidence }) {

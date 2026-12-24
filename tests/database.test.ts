@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 
+import { ruleBasedEngine } from '../src/analysis/ruleBasedEngine.ts';
 import { sampleInvestigations } from '../src/data/sampleInvestigations.ts';
 import type { Db } from '../src/database/db.ts';
 import * as repo from '../src/database/investigationRepository.ts';
 import { initDatabase } from '../src/database/schema.ts';
+import { runInvestigation } from '../src/services/investigationService.ts';
 
 let raw: DatabaseSync;
 let db: Db;
@@ -83,4 +85,11 @@ test('clear removes everything and samples do not come back', async () => {
   await repo.clearAllInvestigations(db);
   await initDatabase(db, sampleInvestigations);
   assert.equal(count('claims') + count('investigations') + count('evidence'), 0);
+});
+
+test('an investigation is analyzed and saved', async () => {
+  const { id } = await runInvestigation(db, ruleBasedEngine, { claim: 'Eating garlic prevents colds', evidence: [] });
+  const report = await repo.getInvestigation(db, id);
+  assert.equal(report?.assessment, 'insufficient');
+  assert.equal(report?.isSample, false);
 });

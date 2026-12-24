@@ -32,6 +32,17 @@
       ]
     ],
     "scheme": "realitycheck",
-    "backgroundColor": "#0C0E14"
+    "backgroundColor": "#0C0E14",
+    "owner": "mriis-team",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ace9942b-b042-4257-bbc7-50ecca2364db"
+      }
+    }
   }
 }

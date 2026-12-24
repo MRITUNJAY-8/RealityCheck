@@ -1,33 +1,14 @@
-import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-
 import { Card } from '../../components/Card';
 import { InvestigationCard } from '../../components/InvestigationCard';
 import { Screen } from '../../components/Screen';
 import { listInvestigations } from '../../database/investigationRepository';
-import type { InvestigationSummary } from '../../models/types';
+import type { Db } from '../../database/db';
+import { useLoad } from '../../database/useLoad';
+
+const loadAll = (db: Db) => listInvestigations(db);
 
 export default function HistoryScreen() {
-  const db = useSQLiteContext();
-  // "State": when it changes, the screen redraws. null = still loading.
-  const [items, setItems] = useState<InvestigationSummary[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  // Reload every time this tab is opened.
-  useFocusEffect(
-    useCallback(() => {
-      listInvestigations(db)
-        .then((rows) => {
-          setItems(rows);
-          setFailed(false);
-        })
-        .catch((error) => {
-          console.error('Could not load history', error);
-          setFailed(true);
-        });
-    }, [db]),
-  );
+  const { data: items, failed } = useLoad(loadAll);
 
   return (
     <Screen title="History" subtitle="Investigations stored on this phone.">

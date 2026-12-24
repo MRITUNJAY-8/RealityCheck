@@ -1,6 +1,7 @@
 // A rule-based engine: fixed, readable rules. It is NOT artificial intelligence.
 // It counts and checks the evidence you give it; it cannot judge whether it is true.
 import type { Assessment, Evidence } from '../models/types';
+import { isWebLink } from '../utils/evidenceForm.ts';
 import {
   cleanClaim,
   extractKeywords,
@@ -101,7 +102,7 @@ function analyzeNow({ claim: raw, evidence }: AnalysisInput): AnalysisResult {
       if (!sharesKeyword(evidenceText(item), keywords)) {
         uncertainties.push(`"${item.title}" shares no keywords with the claim. Check that it is relevant.`);
       }
-      if (!/^https?:\/\/\S+\.\S+/i.test(item.url?.trim() ?? '')) {
+      if (!isWebLink(item.url ?? '')) {
         uncertainties.push(`"${item.title}" has no working-looking web link, so it is harder to check.`);
       }
     }

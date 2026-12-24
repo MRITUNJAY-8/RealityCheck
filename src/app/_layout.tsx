@@ -29,7 +29,12 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <SQLiteProvider databaseName="realitycheck.db" onInit={setUpDatabase}>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack screenOptions={{ headerShadowVisible: false }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="investigate" options={{ title: 'Investigation' }} />
+          <Stack.Screen name="report/[id]" options={{ title: 'Assessment' }} />
+          <Stack.Screen name="evidence/[id]" options={{ title: 'Evidence' }} />
+        </Stack>
       </SQLiteProvider>
       <StatusBar style="light" />
     </ThemeProvider>

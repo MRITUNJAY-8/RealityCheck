@@ -8,6 +8,7 @@ import { sampleInvestigations } from '../src/data/sampleInvestigations.ts';
 import type { Db } from '../src/database/db.ts';
 import * as repo from '../src/database/investigationRepository.ts';
 import { initDatabase } from '../src/database/schema.ts';
+import { getSetting, setSetting } from '../src/database/settingsRepository.ts';
 import { runInvestigation } from '../src/services/investigationService.ts';
 
 let raw: DatabaseSync;
@@ -92,4 +93,26 @@ test('an investigation is analyzed and saved', async () => {
   const report = await repo.getInvestigation(db, id);
   assert.equal(report?.assessment, 'insufficient');
   assert.equal(report?.isSample, false);
+});
+
+test('upgrading from version 1 keeps existing data', async () => {
+  raw.exec('DROP TABLE settings; PRAGMA user_version = 1;');
+  await initDatabase(db, sampleInvestigations);
+  await setSetting(db, 'theme', 'light');
+  await setSetting(db, 'theme', 'system');
+  assert.equal(await getSetting(db, 'theme'), 'system');
+  assert.equal(count('investigations'), sampleInvestigations.length); // no duplicates
+});
+
+test('restoring samples only adds the missing ones', async () => {
+  const [first] = await repo.listInvestigations(db);
+  await repo.deleteInvestigation(db, first.id);
+  await repo.restoreSamples(db, sampleInvestigations);
+  await repo.restoreSamples(db, sampleInvestigations);
+  assert.equal(count('investigations'), sampleInvestigations.length);
+});
+
+test('counts reports, including an empty database', async () => {
+  await repo.clearAllInvestigations(db);
+  assert.deepEqual(await repo.countInvestigations(db), { total: 0, saved: 0 });
 });

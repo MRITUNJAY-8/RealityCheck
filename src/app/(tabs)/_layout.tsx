@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 
-import { colors } from '../../theme/theme';
+import { useColors } from '../../theme/ThemeContext';
 
 // The bottom navigation bar. Each Tabs.Screen matches a file in this folder.
 export default function TabsLayout() {
+  const colors = useColors();
   return (
     <Tabs
       screenOptions={{

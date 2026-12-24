@@ -1,13 +1,17 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 
 import type { Evidence } from '../models/types';
 import { stanceStyle } from '../theme/labels';
-import { colors, fontSize, radius, spacing } from '../theme/theme';
+import { fontSize, radius, spacing } from '../theme/theme';
 import { isWebLink } from '../utils/evidenceForm';
+import { createStyles, useColors } from '../theme/ThemeContext';
 
 export function EvidenceCard({ item }: { item: Evidence }) {
-  const { label, color } = stanceStyle[item.stance];
+  const styles = useStyles();
+  const colors = useColors();
+  const { label, color: colorName } = stanceStyle[item.stance];
   const url = item.url;
+  const color = colors[colorName];
 
   return (
     <View style={[styles.card, { borderLeftColor: color }]}>
@@ -26,7 +30,7 @@ export function EvidenceCard({ item }: { item: Evidence }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: {
     gap: spacing.sm,
     padding: spacing.md,
@@ -39,4 +43,4 @@ const styles = StyleSheet.create({
   source: { color: colors.textMuted, fontSize: fontSize.small },
   description: { color: colors.text, fontSize: fontSize.body, lineHeight: 22 },
   link: { color: colors.blue, fontSize: fontSize.small, textDecorationLine: 'underline' },
-});
+}));

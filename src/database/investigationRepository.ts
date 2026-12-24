@@ -151,3 +151,25 @@ export async function deleteInvestigation(db: Db, id: number): Promise<void> {
 export async function clearAllInvestigations(db: Db): Promise<void> {
   await db.runAsync('DELETE FROM claims', []);
 }
+
+export async function countInvestigations(db: Db): Promise<{ total: number; saved: number }> {
+  const row = await db.getFirstAsync<{ total: number; saved: number }>(
+    'SELECT COUNT(*) AS total, COALESCE(SUM(is_saved), 0) AS saved FROM investigations',
+    [],
+  );
+  return { total: row?.total ?? 0, saved: row?.saved ?? 0 };
+}
+
+// Adds back any demonstration that was deleted, without creating duplicates.
+export async function restoreSamples(db: Db, samples: NewInvestigation[]): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    for (const sample of samples) {
+      const existing = await db.getFirstAsync<{ id: number }>(
+        `SELECT i.id FROM investigations i JOIN claims c ON c.id = i.claim_id
+         WHERE i.is_sample = 1 AND c.text = ?`,
+        [sample.claim],
+      );
+      if (!existing) await createInvestigation(db, sample);
+    }
+  });
+}

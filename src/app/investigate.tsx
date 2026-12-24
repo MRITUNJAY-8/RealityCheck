@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ruleBasedEngine } from '../analysis/ruleBasedEngine';
 import type { AnalysisStage } from '../analysis/types';
@@ -13,8 +13,9 @@ import { Paragraph, Section } from '../components/Section';
 import type { Evidence, Stance } from '../models/types';
 import { runInvestigation } from '../services/investigationService';
 import { stanceStyle } from '../theme/labels';
-import { colors, fontSize, spacing } from '../theme/theme';
+import { fontSize, spacing } from '../theme/theme';
 import { emptyDraft, isDraftEmpty, readDraft } from '../utils/evidenceForm';
+import { createStyles } from '../theme/ThemeContext';
 
 const STANCES: Stance[] = ['supporting', 'opposing', 'neutral'];
 const STEP_DELAY_MS = 450;
@@ -22,6 +23,7 @@ const STEP_DELAY_MS = 450;
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function InvestigateScreen() {
+  const styles = useStyles();
   const { claim } = useLocalSearchParams<{ claim: string }>();
   const db = useSQLiteContext();
   const [evidence, setEvidence] = useState<Evidence[]>([]);
@@ -138,7 +140,7 @@ export default function InvestigateScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 29 },
   added: { gap: spacing.sm },
   stances: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -146,4 +148,4 @@ const styles = StyleSheet.create({
   stage: { gap: spacing.xs },
   stageTitle: { color: colors.blue, fontSize: fontSize.heading, fontWeight: '700' },
   message: { color: colors.amber, fontSize: fontSize.body },
-});
+}));

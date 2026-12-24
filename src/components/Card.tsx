@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '../theme/theme';
+import { fontSize, radius, spacing } from '../theme/theme';
+import { createStyles, useColors } from '../theme/ThemeContext';
 
 type CardProps = {
   icon: keyof typeof Ionicons.glyphMap; // only real icon names are allowed
@@ -10,6 +11,8 @@ type CardProps = {
 };
 
 export function Card({ icon, title, description }: CardProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.card}>
       <Ionicons name={icon} size={24} color={colors.violet} />
@@ -21,7 +24,7 @@ export function Card({ icon, title, description }: CardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: {
     flexDirection: 'row',
     gap: spacing.md,
@@ -34,4 +37,4 @@ const styles = StyleSheet.create({
   textColumn: { flex: 1, gap: spacing.xs },
   title: { color: colors.text, fontSize: fontSize.heading, fontWeight: '700' },
   description: { color: colors.textMuted, fontSize: fontSize.small, lineHeight: 19 },
-});
+}));

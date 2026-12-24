@@ -3,7 +3,7 @@ import type { Db } from './db';
 import { createInvestigation } from './investigationRepository.ts';
 
 // Raise this number (and add a migration step) whenever the tables change.
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const CREATE_TABLES = `
   CREATE TABLE claims (
@@ -32,20 +32,26 @@ const CREATE_TABLES = `
   );
 `;
 
-// Runs every time the app starts. Tables and samples are created only once,
-// so a sample you delete stays deleted.
+// Runs every time the app starts. Each "if" is one upgrade step, so people who
+// already have data keep it. Samples are added only on the very first launch.
 export async function initDatabase(db: Db, samples: NewInvestigation[]): Promise<void> {
   // Makes "ON DELETE CASCADE" work: deleting a claim also deletes its report.
   await db.execAsync('PRAGMA foreign_keys = ON;');
 
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
-  if ((row?.user_version ?? 0) >= SCHEMA_VERSION) return;
+  const version = row?.user_version ?? 0;
+  if (version >= SCHEMA_VERSION) return;
 
   // A transaction means "all of this happens, or none of it".
   await db.withTransactionAsync(async () => {
-    await db.execAsync(CREATE_TABLES);
-    for (const sample of samples) {
-      await createInvestigation(db, sample);
+    if (version < 1) {
+      await db.execAsync(CREATE_TABLES);
+      for (const sample of samples) {
+        await createInvestigation(db, sample);
+      }
+    }
+    if (version < 2) {
+      await db.execAsync('CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);');
     }
     await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   });

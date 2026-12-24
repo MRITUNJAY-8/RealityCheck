@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fontSize, spacing } from '../theme/theme';
+import { fontSize, spacing } from '../theme/theme';
+import { createStyles } from '../theme/ThemeContext';
 
 type ScreenProps = {
   title?: string; // leave out on screens that already have a header bar
@@ -12,6 +13,7 @@ type ScreenProps = {
 
 // The frame shared by all screens: safe area, scrolling and a heading.
 export function Screen({ title, subtitle, children }: ScreenProps) {
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.safeArea} edges={title ? ['top'] : ['bottom']}>
       {/* Keeps the keyboard from covering the text boxes */}
@@ -26,10 +28,10 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   safeArea: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md },
   title: { color: colors.text, fontSize: fontSize.title, fontWeight: '800' },
   subtitle: { color: colors.textMuted, fontSize: fontSize.body, lineHeight: 22 },
-});
+}));

@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { Text } from 'react-native';
 
 import { Button } from '../../components/Button';
+import { FadeIn } from '../../components/FadeIn';
 import { Screen } from '../../components/Screen';
 import { Paragraph, Section } from '../../components/Section';
 import type { Db } from '../../database/db';
@@ -65,7 +66,9 @@ export default function ReportScreen() {
         {report.isSample ? 'DEMONSTRATION · PREPARED IN ADVANCE' : 'RULE-BASED ANALYSIS · NOT INDEPENDENTLY VERIFIED'}
       </Text>
       <Text style={styles.claim}>{report.claim}</Text>
-      <Text style={[styles.assessment, { color }]}>{label}</Text>
+      <FadeIn delay={150}>
+        <Text style={[styles.assessment, { color }]}>{label}</Text>
+      </FadeIn>
       <Paragraph>{report.explanation}</Paragraph>
 
       <Section title="Supporting evidence">

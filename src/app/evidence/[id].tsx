@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 
 import { EvidenceCard } from '../../components/EvidenceCard';
+import { FadeIn } from '../../components/FadeIn';
 import { Screen } from '../../components/Screen';
 import { Paragraph } from '../../components/Section';
 import type { Db } from '../../database/db';
@@ -23,7 +24,11 @@ export default function EvidenceScreen() {
             : 'Entered by you. RealityCheck has not verified it.'}
         </Paragraph>
       )}
-      {report?.evidence.map((item, index) => <EvidenceCard key={index} item={item} />)}
+      {report?.evidence.map((item, index) => (
+        <FadeIn key={index} delay={index * 90}>
+          <EvidenceCard item={item} />
+        </FadeIn>
+      ))}
     </Screen>
   );
 }

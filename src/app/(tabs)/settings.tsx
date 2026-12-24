@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { View } from 'react-native';
 
@@ -60,6 +61,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="About RealityCheck">
+        <Button label="Show introduction again" secondary onPress={() => router.push('/onboarding')} />
         <Paragraph>Don't just believe it. Investigate it.</Paragraph>
         <Paragraph>
           RealityCheck helps you organize and weigh the evidence behind a claim using simple rules. It does not search

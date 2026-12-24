@@ -32,6 +32,7 @@ export default function HomeScreen() {
 
   return (
     <Screen title="RealityCheck" subtitle="Don't just believe it. Investigate it.">
+      <Paragraph>Welcome. Enter a claim below and examine the evidence for yourself.</Paragraph>
       <Field
         label="Which claim do you want to examine?"
         placeholder="Type or paste a claim"

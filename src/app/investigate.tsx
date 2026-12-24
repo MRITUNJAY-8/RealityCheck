@@ -7,6 +7,7 @@ import { ruleBasedEngine } from '../analysis/ruleBasedEngine';
 import type { AnalysisStage } from '../analysis/types';
 import { Button } from '../components/Button';
 import { EvidenceCard } from '../components/EvidenceCard';
+import { FadeIn } from '../components/FadeIn';
 import { Field } from '../components/Field';
 import { Screen } from '../components/Screen';
 import { Paragraph, Section } from '../components/Section';
@@ -75,10 +76,12 @@ export default function InvestigateScreen() {
       <Screen>
         <Text style={styles.claim}>{claim}</Text>
         {stages.map((stage) => (
-          <View key={stage.title} style={styles.stage}>
-            <Text style={styles.stageTitle}>✓ {stage.title}</Text>
-            <Paragraph>{stage.detail}</Paragraph>
-          </View>
+          <FadeIn key={stage.title}>
+            <View style={styles.stage}>
+              <Text style={styles.stageTitle}>✓ {stage.title}</Text>
+              <Paragraph>{stage.detail}</Paragraph>
+            </View>
+          </FadeIn>
         ))}
       </Screen>
     );

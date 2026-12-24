@@ -20,7 +20,15 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#0C0E14"
+        }
+      ]
     ],
     "scheme": "realitycheck",
     "backgroundColor": "#0C0E14"

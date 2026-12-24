@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
+import { LaunchScreen } from '../components/LaunchScreen';
 import { sampleInvestigations } from '../data/sampleInvestigations';
 import { initDatabase } from '../database/schema';
 import { AppThemeProvider, useTheme } from '../theme/ThemeContext';
@@ -29,8 +30,9 @@ function Navigation() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <Stack screenOptions={{ headerShadowVisible: false }}>
+      <Stack screenOptions={{ headerShadowVisible: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="investigate" options={{ title: 'Investigation' }} />
         <Stack.Screen name="report/[id]" options={{ title: 'Assessment' }} />
         <Stack.Screen name="evidence/[id]" options={{ title: 'Evidence' }} />
@@ -46,6 +48,7 @@ export default function RootLayout() {
     <SQLiteProvider databaseName="realitycheck.db" onInit={setUpDatabase}>
       <AppThemeProvider>
         <Navigation />
+        <LaunchScreen />
       </AppThemeProvider>
     </SQLiteProvider>
   );

@@ -22,3 +22,8 @@ expo-env.d.ts
 # Logs and system files
 *.log
 .DS_Store
+
+# TypeScript and native build extras
+*.tsbuildinfo
+.kotlin/
+.metro-health-check*

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { createAiEngine } from '../src/analysis/aiEngine.ts';
+import { askGemini } from '../src/analysis/gemini.ts';
 import { validateClaim } from '../src/analysis/text.ts';
 import { isWebLink } from '../src/utils/links.ts';
 
@@ -63,4 +64,15 @@ test('claim and link checks', () => {
   assert.ok(validateClaim('hi'));
   assert.equal(validateClaim('Garlic prevents colds'), null);
   assert.equal(isWebLink('javascript:alert(1)'), false);
+});
+
+test('the fastest model is asked first, and a silent one is skipped', async () => {
+  const tried: string[] = [];
+  const fetchFn = (async (_url: string, options: RequestInit) => {
+    tried.push(JSON.parse(String(options.body)).model);
+    if (tried.length === 1) throw new Error('timed out');
+    return aiReply({ ok: true });
+  }) as typeof fetch;
+  assert.deepEqual(await askGemini(fetchFn, 'key', 'q', {}), { ok: true });
+  assert.deepEqual(tried, ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
 });

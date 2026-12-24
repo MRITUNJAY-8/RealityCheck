@@ -4,8 +4,14 @@ import { fetchWithTimeout, type Fetch } from './http.ts';
 
 const URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
-// Free-tier models. If the first is busy or over its limit, the next is tried.
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// Free-tier models, fastest first. "thinking_level" is how long a model reasons
+// before answering. If one is slow, busy or over its limit, the next is tried.
+const MODELS = [
+  { model: 'gemini-3.5-flash-lite', thinking_level: 'minimal' },
+  { model: 'gemini-3.1-flash-lite', thinking_level: 'minimal' },
+  { model: 'gemini-3.8-flash', thinking_level: 'low' },
+];
+const WAIT_MS = 25000;
 
 export async function askGemini(
   fetchFn: Fetch,
@@ -14,7 +20,7 @@ export async function askGemini(
   schema: object,
 ): Promise<any> {
   let status = 0;
-  for (const model of MODELS) {
+  for (const { model, thinking_level } of MODELS) {
     const response = await fetchWithTimeout(
       fetchFn,
       URL,
@@ -26,11 +32,13 @@ export async function askGemini(
           model,
           input: instructions,
           store: false,
+          generation_config: { thinking_level },
           response_format: { type: 'text', mime_type: 'application/json', schema },
         }),
       },
-      60000,
-    );
+      WAIT_MS,
+    ).catch(() => null);
+    if (!response) continue; // no answer in time: try the next model
 
     if (response.ok) {
       const data: any = await response.json();
@@ -53,6 +61,7 @@ export async function askGemini(
     }
   }
 
+  if (status === 0) throw new AnalysisError('The AI did not answer in time. Check your internet and try again.');
   if (status === 429) throw new AnalysisError("You've reached the free limit for now. Please try again later.");
   throw new AnalysisError(`The AI service could not answer (error ${status}). Please try again later.`);
 }

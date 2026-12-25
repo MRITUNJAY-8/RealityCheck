@@ -30,3 +30,10 @@ test('follow-ups and pictures are sent to the AI and the text comes back', async
   assert.match(sent[0], /in Odia/);
   assert.deepEqual(sent[1][1], { type: 'image', data: 'abc', mime_type: 'image/png' });
 });
+
+test('search words for plain English are picked without the AI', async () => {
+  const { quickQueries } = await import('../src/analysis/text.ts');
+  assert.deepEqual(quickQueries('Drinking cold water causes a sore throat.'), ['drinking cold water sore', 'water sore throat']);
+  assert.equal(quickQueries('raat me nakhun nahi kaatne chahiye'), null);
+  assert.equal(quickQueries('ରାତିରେ ନଖ କାଟିବା ଉଚିତ୍ ନୁହେଁ।'), null);
+});

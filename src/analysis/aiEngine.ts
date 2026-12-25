@@ -4,7 +4,7 @@ import type { Assessment, Evidence, Stance } from '../models/types';
 import { askGemini } from './gemini.ts';
 import type { Fetch } from './http.ts';
 import { searchAll, type FoundArticle } from './search.ts';
-import { cleanClaim, validateClaim } from './text.ts';
+import { cleanClaim, quickQueries, validateClaim } from './text.ts';
 import { AnalysisError } from './errors.ts';
 import type { AnalysisEngine } from './types';
 
@@ -89,8 +89,12 @@ export function createAiEngine(apiKey: string, replyIn: ReplyIn, fetchFn: Fetch 
       const claim = cleanClaim(rawClaim);
 
       onStage({ id: 'stageRead', detail: claim });
-      const planned = await askGemini(fetchFn, apiKey, queryPrompt(claim), QUERY_SCHEMA);
-      const queries: string[] = (planned.queries ?? []).filter(Boolean).slice(0, 2);
+      // Plain English needs no AI to choose search words, so the verdict comes sooner.
+      let queries = quickQueries(claim);
+      if (!queries) {
+        const planned = await askGemini(fetchFn, apiKey, queryPrompt(claim), QUERY_SCHEMA);
+        queries = (planned.queries ?? []).filter(Boolean).slice(0, 2) as string[];
+      }
 
       onStage({ id: 'stageSearch', detail: queries.join(' · ') });
       const articles = await searchAll(fetchFn, queries.length ? queries : [claim]);

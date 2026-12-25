@@ -12,7 +12,7 @@ const MODELS = [
   { model: 'gemini-3.1-flash-lite', thinking_level: 'minimal' },
   { model: 'gemini-3.8-flash', thinking_level: 'low' },
 ];
-const WAIT_MS = 25000;
+const WAIT_MS = 12000;
 
 export async function askGemini(
   fetchFn: Fetch,

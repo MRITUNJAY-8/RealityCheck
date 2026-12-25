@@ -9,7 +9,7 @@ const MAX_TEXT = 1500;
 const MAX_ARTICLES = 12;
 
 async function getJson(fetchFn: Fetch, url: string): Promise<any> {
-  const response = await fetchWithTimeout(fetchFn, url, { headers: HEADERS }, 8000);
+  const response = await fetchWithTimeout(fetchFn, url, { headers: HEADERS }, 3000); // a slow search is skipped
   if (!response.ok) throw new AnalysisError('errNetwork', 'search service unavailable');
   return response.json();
 }

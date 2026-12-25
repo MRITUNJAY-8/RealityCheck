@@ -18,3 +18,20 @@ export function validateClaim(raw: string): 'errShort' | 'errLong' | null {
   if (claim.length > MAX_CLAIM_LENGTH) return 'errLong';
   return null;
 }
+
+const FILLER = new Set(
+  ('a an the is are was were be been do does did can could will would should must may might not no never you your we our ' +
+    'i my it its they their them this that these those there of in on at to for from with by and or if when then than ' +
+    'as so very only also ever really actually true false why how what who which whether cause causes caused make makes ' +
+    'give gives get gets bring brings people person').split(' '),
+);
+
+// For a plain English claim the search words can be picked here, which saves
+// one call to the AI. Returns null when the AI is needed, e.g. to translate.
+export function quickQueries(claim: string): string[] | null {
+  const plain = /^[\x20-\x7E‘’“”]+$/.test(claim);
+  if (!plain || !/\b(the|is|are|does|can|causes?|of|and|you|should)\b/i.test(claim)) return null;
+  const words = (claim.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((word) => !FILLER.has(word));
+  if (words.length < 2) return null;
+  return [...new Set([words.slice(0, 4).join(' '), words.slice(-3).join(' ')])];
+}

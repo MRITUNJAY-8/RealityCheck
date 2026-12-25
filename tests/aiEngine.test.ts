@@ -17,7 +17,7 @@ type Options = { verdict?: unknown; empty?: boolean; aiStatus?: number };
 function fakeInternet({ verdict, empty, aiStatus }: Options) {
   let aiCalls = 0;
   const fetchFn = (async (url: string) => {
-    if (url.includes('googleapis')) {
+    if ((url.includes('googleapis') || url.includes('workers.dev'))) {
       if (aiStatus) return new Response('error', { status: aiStatus });
       return aiReply(++aiCalls === 1 ? { queries: ['garlic cold'] } : verdict);
     }
@@ -85,7 +85,7 @@ test('asks for the chosen language and accepts an answered question', async () =
   const prompts: string[] = [];
   const inner = fakeInternet({ verdict: answer('answered', [{ article: 1, stance: 'neutral', summary: 'S' }]) });
   const spy = (async (url: string, options: RequestInit) => {
-    if (url.includes('googleapis')) prompts.push(JSON.parse(String(options.body)).input);
+    if ((url.includes('googleapis') || url.includes('workers.dev'))) prompts.push(JSON.parse(String(options.body)).input);
     return inner.fetchFn(url, options);
   }) as typeof fetch;
   const result = await createAiEngine('k', replyIn, spy).analyze('Which came first, chicken or egg?', () => {});

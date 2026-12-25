@@ -31,6 +31,7 @@ function Light({ x, y, color, duration, reach }: LightProps) {
         width: 40,
         height: 40,
         borderRadius: 20,
+        backgroundColor: `${color}22`, // a shadow is only drawn outside, so fill the middle
         boxShadow: `0px 0px 120px 70px ${color}22`,
         transform: [
           { translateX: progress.interpolate({ inputRange, outputRange: [0, reach * 0.6, reach, reach * 0.3, 0] }) },

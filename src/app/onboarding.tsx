@@ -19,7 +19,7 @@ type Slide = { icon: keyof typeof Ionicons.glyphMap | null; title: Key; text: Ke
 const SLIDES: Slide[] = [
   { icon: null, title: 'tagline', text: 'on1' }, // shows the logo
   { icon: 'search-outline', title: 'on2title', text: 'on2' },
-  { icon: 'checkmark-done-circle-outline', title: 'on3title', text: 'on3' },
+  { icon: 'checkmark-circle-outline', title: 'on3title', text: 'on3' },
   { icon: 'shield-checkmark-outline', title: 'on4title', text: 'on4' },
 ];
 

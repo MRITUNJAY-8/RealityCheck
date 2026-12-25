@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createStyles, useColors } from '../theme/ThemeContext';
 import { fontSize, spacing } from '../theme/theme';
+import { Particles } from './Particles';
 import { ScrollReveal } from './ScrollReveal';
 
 type ScreenProps = {
@@ -25,6 +26,7 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.fill}>
+      <Particles />
       <SafeAreaView style={styles.fill} edges={title ? ['top'] : ['bottom']}>
         <KeyboardAvoidingView style={styles.fill} behavior="padding">
           <Animated.ScrollView
@@ -50,5 +52,5 @@ const useStyles = createStyles((colors) => ({
   fill: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md },
   title: { color: colors.text, fontSize: fontSize.title, fontWeight: '800' },
-  subtitle: { color: colors.cyan, fontSize: fontSize.body, lineHeight: 24 },
+  subtitle: { color: colors.highlight, fontSize: fontSize.body, lineHeight: 24 },
 }));

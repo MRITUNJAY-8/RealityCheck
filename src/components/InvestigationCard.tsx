@@ -41,7 +41,7 @@ export function InvestigationCard({ item, onToggleSave, onDelete }: Props) {
             accessibilityLabel={item.isSaved ? t('unsave') : t('save')}
             hitSlop={12}
             onPress={onToggleSave}>
-            <Ionicons name={item.isSaved ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.blue} />
+            <Ionicons name={item.isSaved ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.primary} />
           </Pressable>
         )}
         {onDelete && (
@@ -64,7 +64,7 @@ const useStyles = createStyles((colors) => ({
     borderRadius: radius.lg,
   },
   pressed: { opacity: 0.7 },
-  badge: { color: colors.violet, fontSize: 12, fontWeight: '800' },
+  badge: { color: colors.accent, fontSize: 12, fontWeight: '800' },
   claim: { color: colors.text, fontSize: fontSize.heading, fontWeight: '700', lineHeight: 24 },
   assessment: { fontSize: fontSize.body, fontWeight: '600' },
   verdict: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

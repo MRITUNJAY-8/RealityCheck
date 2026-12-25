@@ -50,7 +50,7 @@ export function FollowUpBox({ report }: { report: Investigation }) {
       <Button label={`🧒 ${t('simple')}`} secondary disabled={busy} onPress={() => void ask('Explain this so a 10 year old understands.')} />
       <Field label={t('askHint')} value={question} onChangeText={setQuestion} maxLength={300} />
       <Button label={t('ask')} disabled={busy || !question.trim()} onPress={() => void ask(question)} />
-      {busy && <ActivityIndicator color={colors.cyan} />}
+      {busy && <ActivityIndicator color={colors.highlight} />}
       {error && <Paragraph>{t(error)}</Paragraph>}
       {!!answer && !busy && <Paragraph>{answer}</Paragraph>}
     </Section>

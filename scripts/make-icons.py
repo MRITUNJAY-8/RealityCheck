@@ -8,7 +8,7 @@ import struct
 import zlib
 
 SIZE = 1024
-BLUE, VIOLET, WHITE, CHARCOAL = (79, 124, 255), (139, 92, 246), (242, 244, 250), (12, 14, 20)
+EMERALD, LIME, WHITE, CHARCOAL = (0, 245, 160), (200, 255, 61), (242, 255, 250), (1, 8, 6)
 
 
 def segment_distance(x, y, ax, ay, bx, by):
@@ -28,8 +28,8 @@ def logo_pixel(x, y, pixel):
     opacity = max(0.0, min(1.0, 0.5 - nearest / pixel))  # soft, smooth edges
     if check <= min(ring, handle):
         return WHITE, opacity
-    mix = max(0.0, min(1.0, (x + y - 0.3) / 1.4))  # blue to violet, diagonally
-    return tuple(round(a + (b - a) * mix) for a, b in zip(BLUE, VIOLET)), opacity
+    mix = max(0.0, min(1.0, (x + y - 0.3) / 1.4))  # emerald to lime, diagonally
+    return tuple(round(a + (b - a) * mix) for a, b in zip(EMERALD, LIME)), opacity
 
 
 def write_png(path, scale, background=None, one_colour=None, draw=True):
@@ -40,7 +40,7 @@ def write_png(path, scale, background=None, one_colour=None, draw=True):
         for px in range(SIZE):
             x = ((px + 0.5) / SIZE - 0.5) / scale + 0.49
             y = ((py + 0.5) / SIZE - 0.5) / scale + 0.49
-            colour, opacity = logo_pixel(x, y, 1 / (SIZE * scale)) if draw else (BLUE, 0.0)
+            colour, opacity = logo_pixel(x, y, 1 / (SIZE * scale)) if draw else (EMERALD, 0.0)
             if one_colour:
                 colour = one_colour
             if background:

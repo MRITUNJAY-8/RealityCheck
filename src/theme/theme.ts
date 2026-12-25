@@ -1,18 +1,19 @@
 // One place for every color and size, so the whole app stays consistent.
+// "Aurora": emerald, aqua and lime glowing on a near-black background.
 export const darkColors = {
-  background: '#04050D', // deep space
-  backgroundTop: '#0B1234',
-  backgroundBottom: '#150A2E',
-  surface: 'rgba(120, 150, 255, 0.08)', // glass
-  solid: '#0A0E22', // for bars that must not be see-through
-  border: 'rgba(125, 160, 255, 0.22)',
-  blue: '#4F7CFF',
-  cyan: '#22D3EE',
-  violet: '#A855F7',
-  text: '#F2F6FF',
-  textMuted: '#9AA6C8',
-  onAccent: '#FFFFFF',
-  green: '#34F5A6',
+  background: '#010806',
+  backgroundTop: '#03241C',
+  backgroundBottom: '#101C04',
+  surface: 'rgba(60, 255, 190, 0.07)', // glass
+  solid: '#04120E', // for bars that must not be see-through
+  border: 'rgba(60, 255, 190, 0.24)',
+  primary: '#00F5A0', // emerald
+  highlight: '#5CFFE1', // aqua
+  accent: '#C8FF3D', // lime
+  text: '#EFFFF8',
+  textMuted: '#93B8AB',
+  onAccent: '#02150F',
+  green: '#34F57A',
   red: '#FF5C7A',
   amber: '#FFC94D',
 };
@@ -21,19 +22,19 @@ export type Colors = typeof darkColors;
 
 // Same names, different values. Accents are darker so they stay readable on white.
 export const lightColors: Colors = {
-  background: '#F4F6FF',
-  backgroundTop: '#E6EDFF',
-  backgroundBottom: '#F1E8FF',
+  background: '#F2FBF7',
+  backgroundTop: '#DDF7EC',
+  backgroundBottom: '#F3FADF',
   surface: 'rgba(255, 255, 255, 0.85)',
   solid: '#FFFFFF',
-  border: 'rgba(60, 80, 180, 0.2)',
-  blue: '#2F5BE0',
-  cyan: '#0E7490',
-  violet: '#7C3AED',
-  text: '#10152B',
-  textMuted: '#4F5A7A',
+  border: 'rgba(6, 95, 70, 0.22)',
+  primary: '#047857',
+  highlight: '#0F766E',
+  accent: '#4D7C0F',
+  text: '#062019',
+  textMuted: '#3F5F55',
   onAccent: '#FFFFFF',
-  green: '#047857',
+  green: '#15803D',
   red: '#BE123C',
   amber: '#92600A',
 };

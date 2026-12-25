@@ -8,6 +8,7 @@ import { getSetting } from '../database/settingsRepository';
 import { darkColors, fontSize, spacing } from '../theme/theme';
 import { FadeIn } from './FadeIn';
 import { Logo } from './Logo';
+import { Particles } from './Particles';
 
 const SHOW_MS = 1500;
 
@@ -36,6 +37,7 @@ export function LaunchScreen() {
 
   return (
     <Animated.View style={[styles.cover, { opacity }]}>
+      <Particles colors={darkColors} />
       <FadeIn>
         <Logo size={150} />
       </FadeIn>

@@ -115,7 +115,7 @@ export default function ReportScreen() {
 
 const useStyles = createStyles((colors) => ({
   guess: { color: colors.amber, fontSize: fontSize.heading, fontWeight: '800', textAlign: 'center' },
-  badge: { color: colors.violet, fontSize: 12, fontWeight: '800', textAlign: 'center' },
+  badge: { color: colors.accent, fontSize: 12, fontWeight: '800', textAlign: 'center' },
   claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 32, textAlign: 'center' },
   explanation: { color: colors.text, fontSize: fontSize.body + 1, lineHeight: 27 },
   why: {
@@ -123,8 +123,8 @@ const useStyles = createStyles((colors) => ({
     padding: spacing.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.cyan,
+    borderColor: colors.highlight,
     backgroundColor: colors.surface,
   },
-  whyTitle: { color: colors.cyan, fontSize: fontSize.heading, fontWeight: '800' },
+  whyTitle: { color: colors.highlight, fontSize: fontSize.heading, fontWeight: '800' },
 }));

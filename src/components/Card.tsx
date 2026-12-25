@@ -15,7 +15,7 @@ export function Card({ icon, title, description }: CardProps) {
   const colors = useColors();
   return (
     <View style={styles.card}>
-      <Ionicons name={icon} size={24} color={colors.violet} />
+      <Ionicons name={icon} size={24} color={colors.accent} />
       <View style={styles.textColumn}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.description}>{description}</Text>

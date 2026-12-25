@@ -34,7 +34,7 @@ export function Scanner() {
         <Animated.View style={[styles.ring, { opacity: fade, transform: [{ scale }] }]} />
         <Animated.View style={[styles.sweep, { transform: [{ rotate }] }]} />
         <View style={styles.inner} />
-        <Ionicons name="search" size={44} color={colors.cyan} />
+        <Ionicons name="search" size={44} color={colors.highlight} />
       </View>
     </View>
   );
@@ -49,7 +49,7 @@ const useStyles = createStyles((colors) => ({
     height: SIZE,
     borderRadius: SIZE / 2,
     borderWidth: 2,
-    borderColor: colors.violet,
+    borderColor: colors.accent,
   },
   sweep: {
     position: 'absolute',
@@ -58,8 +58,8 @@ const useStyles = createStyles((colors) => ({
     borderRadius: 65,
     borderWidth: 4,
     borderColor: 'transparent',
-    borderTopColor: colors.cyan,
-    borderRightColor: colors.blue,
+    borderTopColor: colors.highlight,
+    borderRightColor: colors.primary,
   },
   inner: {
     position: 'absolute',

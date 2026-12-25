@@ -46,5 +46,5 @@ const useStyles = createStyles((colors) => ({
   title: { color: colors.text, fontSize: fontSize.heading, fontWeight: '700' },
   source: { color: colors.textMuted, fontSize: fontSize.small },
   description: { color: colors.text, fontSize: fontSize.body, lineHeight: 22 },
-  link: { color: colors.blue, fontSize: fontSize.small, textDecorationLine: 'underline' },
+  link: { color: colors.primary, fontSize: fontSize.small, textDecorationLine: 'underline' },
 }));

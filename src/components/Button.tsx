@@ -24,7 +24,7 @@ export function Button({ label, onPress, secondary, disabled }: ButtonProps) {
       {secondary ? (
         <Text style={[styles.label, styles.glass]}>{label}</Text>
       ) : (
-        <LinearGradient colors={['#2F6BFF', '#9333EA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fill}>
+        <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fill}>
           <Text style={[styles.label, { color: colors.onAccent }]}>{label}</Text>
         </LinearGradient>
       )}
@@ -33,7 +33,7 @@ export function Button({ label, onPress, secondary, disabled }: ButtonProps) {
 }
 
 const useStyles = createStyles((colors) => ({
-  glow: { borderRadius: radius.md, boxShadow: '0px 6px 24px rgba(99, 102, 241, 0.45)' },
+  glow: { borderRadius: radius.md, boxShadow: '0px 6px 24px rgba(0, 245, 160, 0.4)' },
   pressed: { opacity: 0.65, transform: [{ scale: 0.98 }] },
   fill: { borderRadius: radius.md, padding: spacing.md },
   glass: {

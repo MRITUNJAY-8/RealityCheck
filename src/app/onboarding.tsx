@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
+import { Particles } from '../components/Particles';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { Key } from '../i18n/strings';
 import { setSetting } from '../database/settingsRepository';
@@ -45,6 +46,7 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Particles />
       <ScrollView
         ref={slider}
         horizontal
@@ -53,7 +55,7 @@ export default function OnboardingScreen() {
         onMomentumScrollEnd={(event) => setPage(Math.round(event.nativeEvent.contentOffset.x / width))}>
         {SLIDES.map((slide) => (
           <View key={slide.title} style={[styles.slide, { width }]}>
-            {slide.icon ? <Ionicons name={slide.icon} size={96} color={colors.violet} /> : <Logo size={120} />}
+            {slide.icon ? <Ionicons name={slide.icon} size={96} color={colors.accent} /> : <Logo size={120} />}
             <Text style={styles.title}>{t(slide.title)}</Text>
             <Text style={styles.text}>{t(slide.text)}</Text>
           </View>
@@ -81,5 +83,5 @@ const useStyles = createStyles((colors) => ({
   footer: { padding: spacing.lg, gap: spacing.md },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border },
-  activeDot: { width: 24, backgroundColor: colors.blue },
+  activeDot: { width: 24, backgroundColor: colors.primary },
 }));

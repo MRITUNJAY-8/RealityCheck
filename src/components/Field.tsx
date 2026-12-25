@@ -26,7 +26,7 @@ const useStyles = createStyles((colors) => ({
   input: {
     color: colors.text,
     backgroundColor: colors.surface,
-    borderColor: colors.blue,
+    borderColor: colors.primary,
     borderWidth: 1,
     borderRadius: radius.md,
     padding: spacing.md,

@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0C0E14",
+        "backgroundColor": "#010806",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -27,7 +27,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "backgroundColor": "#0C0E14"
+          "backgroundColor": "#010806"
         }
       ],
       "expo-secure-store",
@@ -40,7 +40,7 @@
       ]
     ],
     "scheme": "realitycheck",
-    "backgroundColor": "#0C0E14",
+    "backgroundColor": "#010806",
     "owner": "mriis-team",
     "extra": {
       "router": {

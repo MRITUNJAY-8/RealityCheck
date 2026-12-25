@@ -131,6 +131,6 @@ export default function InvestigateScreen() {
 const useStyles = createStyles((colors) => ({
   claim: { color: colors.text, fontSize: 22, fontWeight: '700', lineHeight: 29 },
   stage: { gap: spacing.xs },
-  stageTitle: { color: colors.cyan, fontSize: fontSize.heading, fontWeight: '700' },
+  stageTitle: { color: colors.highlight, fontSize: fontSize.heading, fontWeight: '700' },
   error: { color: colors.amber, fontSize: fontSize.body, lineHeight: 22 },
 }));

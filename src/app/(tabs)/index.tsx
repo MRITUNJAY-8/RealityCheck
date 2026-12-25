@@ -117,7 +117,7 @@ export default function HomeScreen() {
 const useStyles = createStyles((colors) => ({
   hero: { alignItems: 'center', gap: spacing.sm },
   name: { color: colors.text, fontSize: 34, fontWeight: '900' },
-  tagline: { color: colors.cyan, fontSize: 14, textAlign: 'center', lineHeight: 22 },
+  tagline: { color: colors.highlight, fontSize: 14, textAlign: 'center', lineHeight: 22 },
   score: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -137,7 +137,7 @@ const useStyles = createStyles((colors) => ({
     padding: spacing.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.violet,
+    borderColor: colors.accent,
     backgroundColor: colors.surface,
   },
 }));

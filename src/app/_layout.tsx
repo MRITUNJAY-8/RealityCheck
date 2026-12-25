@@ -22,7 +22,7 @@ function Navigation() {
     ...base,
     colors: {
       ...base.colors,
-      primary: colors.blue,
+      primary: colors.primary,
       background: colors.background,
       card: colors.solid,
       text: colors.text,

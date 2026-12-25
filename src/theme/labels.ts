@@ -7,7 +7,7 @@ export const assessmentStyle = {
   contradicted: { color: 'red', icon: 'close-circle' },
   mixed: { color: 'amber', icon: 'git-compare' },
   insufficient: { color: 'textMuted', icon: 'help-circle' },
-  answered: { color: 'cyan', icon: 'bulb' },
+  answered: { color: 'highlight', icon: 'bulb' },
 } as const satisfies Record<Assessment, { color: keyof Colors; icon: string }>;
 
 export const stanceColor = {

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Keyboard, Text, View } from 'react-native';
 
 import { MAX_CLAIM_LENGTH, validateClaim } from '../../analysis/text';
 import { Button } from '../../components/Button';
@@ -41,12 +41,18 @@ export default function HomeScreen() {
   // A different myth every day.
   const today = ALL_MYTHS[Math.floor(Date.now() / 86_400_000) % ALL_MYTHS.length];
 
-  const open = (text: string) => router.push({ pathname: '/investigate', params: { claim: text } });
+  // Put the keyboard away so the result is not hidden behind it.
+  const open = (text: string) => {
+    Keyboard.dismiss();
+    router.push({ pathname: '/investigate', params: { claim: text } });
+  };
 
   function investigate() {
     const problem = validateClaim(claim);
     setError(problem);
-    if (!problem) router.push({ pathname: '/investigate', params: { claim } });
+    if (problem) return;
+    open(claim);
+    setClaim(''); // the box is empty again when the user comes back
   }
 
   return (
@@ -76,7 +82,6 @@ export default function HomeScreen() {
           multiline
           maxLength={MAX_CLAIM_LENGTH}
         />
-        {!!claim && <Button label={`✕  ${t('erase')}`} secondary onPress={() => setClaim('')} />}
         {error && <Paragraph>{t(error)}</Paragraph>}
         <Button label={t('check')} onPress={investigate} />
         <ImageClaimButton
@@ -85,6 +90,8 @@ export default function HomeScreen() {
             setError(null);
           }}
         />
+        {/* Below the other buttons, so they do not move while the user types. */}
+        {!!claim && <Button label={`✕  ${t('erase')}`} secondary onPress={() => setClaim('')} />}
       </View>
 
       <Section title={`🔥 ${t('mythDay')}`}>

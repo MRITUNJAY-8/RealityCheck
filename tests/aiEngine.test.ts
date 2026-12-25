@@ -108,3 +108,21 @@ test('an AI opinion appears only when the sources are silent', async () => {
   });
   assert.equal(backed.aiView, '');
 });
+
+test('an undecided check searches once more with better words', async () => {
+  const stages: string[] = [];
+  const first = { ...answer('insufficient', []), searchAgain: ['whistling superstition'] };
+  const second = answer('contradicted', [{ article: 1, stance: 'opposing', summary: 'No' }]);
+  let verdicts = 0;
+  const inner = fakeInternet({});
+  const fetchFn = (async (url: string, options: RequestInit) =>
+    url.includes('workers.dev') || url.includes('googleapis')
+      ? aiReply(++verdicts === 1 ? first : second)
+      : inner.fetchFn(url, options)) as typeof fetch;
+  const result = await createAiEngine('k', replyIn, fetchFn).analyze('You should not whistle at night', (stage) =>
+    stages.push(stage.id),
+  );
+  assert.equal(result.assessment, 'contradicted');
+  assert.equal(verdicts, 2);
+  assert.ok(stages.includes('stageAgain'));
+});

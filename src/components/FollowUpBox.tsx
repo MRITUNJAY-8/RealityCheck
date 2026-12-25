@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Keyboard } from 'react-native';
 
 import { askFollowUp } from '../analysis/assistant';
 import { AnalysisError } from '../analysis/errors';
@@ -24,6 +24,7 @@ export function FollowUpBox({ report }: { report: Investigation }) {
 
   async function ask(text: string) {
     if (busy || !text.trim()) return;
+    Keyboard.dismiss();
     setBusy(true);
     setError(null);
     try {

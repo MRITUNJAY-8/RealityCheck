@@ -120,8 +120,8 @@ export default function InvestigateScreen() {
           ))}
         </Section>
       )}
-      {stages.map((stage) => (
-        <FadeIn key={stage.id}>
+      {stages.map((stage, index) => (
+        <FadeIn key={index}>
           <View style={styles.stage}>
             <Text style={styles.stageTitle}>{t(stage.id, stage.count)}</Text>
             {stage.detail && <Paragraph>{stage.detail}</Paragraph>}

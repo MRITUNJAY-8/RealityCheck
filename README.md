@@ -32,6 +32,10 @@ Automatic verdicts need your own free [Google AI Studio](https://aistudio.google
 
 **Privacy:** claims are sent to Google, Wikipedia and Europe PMC. On Google's free tier, content may be used to improve its products and reviewed by people, so do not enter personal information.
 
+## No key for users (optional middleman)
+
+`server/worker.js` is a small Cloudflare Worker (free plan) that keeps the Gemini key as a secret, so it is never inside the app. After deploying it, put its address in `src/config.ts`. It allows 20 requests a minute per internet address, and all users share the key's free limit.
+
 ## Screenshots
 
 _To be added._

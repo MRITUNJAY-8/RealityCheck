@@ -1,0 +1,7 @@
+{
+  "name": "realitycheck-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  // At most 20 AI requests a minute from one internet address.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
+}

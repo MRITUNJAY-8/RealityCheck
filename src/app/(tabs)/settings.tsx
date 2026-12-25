@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { View } from 'react-native';
 
 import { Button } from '../../components/Button';
+import { PROXY_URL } from '../../config';
 import { KeySetup } from '../../components/KeySetup';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { Screen } from '../../components/Screen';
@@ -47,8 +48,14 @@ export default function SettingsScreen() {
         <LanguagePicker />
       </Section>
 
+      {/* With the middleman there is no key to manage, only the privacy note. */}
+      {!!PROXY_URL && (
+        <Section title="Gemini AI">
+          <Paragraph>{t('keyPrivacy')}</Paragraph>
+        </Section>
+      )}
       {hasKey === false && <KeySetup onSaved={reloadKey} />}
-      {hasKey && (
+      {!PROXY_URL && hasKey && (
         <Section title="Gemini AI">
           <Paragraph>{t('keyOn')}</Paragraph>
           <Button label={t('keyRemove')} secondary onPress={removeKey} />

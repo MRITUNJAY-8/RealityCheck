@@ -1,4 +1,5 @@
 // Sends one question to Google's Gemini and gets the answer back as data.
+import { PROXY_URL } from '../config.ts';
 import { AnalysisError } from './errors.ts';
 import { fetchWithTimeout, type Fetch } from './http.ts';
 
@@ -23,11 +24,15 @@ export async function askGemini(
   for (const { model, thinking_level } of MODELS) {
     const response = await fetchWithTimeout(
       fetchFn,
-      URL,
+      PROXY_URL || URL,
       {
         method: 'POST',
-        // The key goes in a header, never in the web address.
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey, 'Api-Revision': '2026-05-20' },
+        // The key goes in a header, never in the web address. The middleman adds its own.
+        headers: {
+          'Content-Type': 'application/json',
+          'Api-Revision': '2026-05-20',
+          ...(PROXY_URL ? {} : { 'x-goog-api-key': apiKey }),
+        },
         body: JSON.stringify({
           model,
           input: instructions,

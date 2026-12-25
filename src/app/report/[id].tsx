@@ -75,6 +75,13 @@ export default function ReportScreen() {
         <VerdictBadge assessment={report.assessment} />
       </FadeIn>
       <Text style={styles.explanation}>{report.explanation}</Text>
+      {!!report.aiView && (
+        <View style={styles.opinion}>
+          <Text style={styles.opinionTitle}>🧠 {t('aiViewTitle')}</Text>
+          <Text style={styles.opinionValue}>{t(`ai_${report.aiView}`)}</Text>
+          <Paragraph>{t('aiViewNote')}</Paragraph>
+        </View>
+      )}
       {report.reason && (
         <View style={styles.why}>
           <Text style={styles.whyTitle}>💡 {t('why')}</Text>
@@ -107,6 +114,25 @@ export default function ReportScreen() {
       <Section title={t('limitations')}>
         <List items={limitations} empty={t('noneFound')} />
       </Section>
+      {!!report.related?.length && (
+        <Section title={`🔎 ${t('related')}`}>
+          {report.related.map((claim) => (
+            <Button
+              key={claim}
+              label={claim}
+              secondary
+              onPress={() => router.push({ pathname: '/investigate', params: { claim } })}
+            />
+          ))}
+        </Section>
+      )}
+      {!report.isSample && (
+        <Button
+          label={`↻  ${t('again')}`}
+          secondary
+          onPress={() => router.replace({ pathname: '/investigate', params: { claim: report.claim, fresh: '1' } })}
+        />
+      )}
       <Button label={t(isSaved ? 'unsave' : 'save')} secondary onPress={toggleSave} />
       <Button label={t('delete')} secondary onPress={remove} />
     </Screen>
@@ -126,5 +152,16 @@ const useStyles = createStyles((colors) => ({
     borderColor: colors.highlight,
     backgroundColor: colors.surface,
   },
+  opinion: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.amber,
+    backgroundColor: colors.surface,
+  },
+  opinionTitle: { color: colors.amber, fontSize: fontSize.body, fontWeight: '800' },
+  opinionValue: { color: colors.text, fontSize: 22, fontWeight: '800' },
   whyTitle: { color: colors.highlight, fontSize: fontSize.heading, fontWeight: '800' },
 }));

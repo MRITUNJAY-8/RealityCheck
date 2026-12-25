@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { createAiEngine } from '../analysis/aiEngine';
 import { AnalysisError } from '../analysis/errors';
+import { cleanClaim } from '../analysis/text';
 import type { AnalysisStage } from '../analysis/types';
 import { Button } from '../components/Button';
 import { FadeIn } from '../components/FadeIn';
@@ -15,7 +16,7 @@ import { Paragraph, Section } from '../components/Section';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { Key } from '../i18n/strings';
 import type { Db } from '../database/db';
-import { getInvestigation } from '../database/investigationRepository';
+import { findEarlierReport, getInvestigation } from '../database/investigationRepository';
 import { getSetting, setSetting } from '../database/settingsRepository';
 import { getApiKey } from '../services/apiKey';
 import { runInvestigation } from '../services/investigationService';
@@ -36,7 +37,7 @@ async function recordGuess(db: Db, id: number, guess: Guess | null): Promise<str
 
 export default function InvestigateScreen() {
   const styles = useStyles();
-  const { claim } = useLocalSearchParams<{ claim: string }>();
+  const { claim, fresh } = useLocalSearchParams<{ claim: string; fresh?: string }>();
   const db = useSQLiteContext();
   const [stages, setStages] = useState<AnalysisStage[]>([]);
   const [needsKey, setNeedsKey] = useState(false);
@@ -58,17 +59,27 @@ export default function InvestigateScreen() {
     setError(null);
     setStages([]);
     try {
+      const { t: say, info: chosen } = language.current;
+      // Checked before? Show that answer at once, unless a fresh check was asked for.
+      const earlier = fresh ? null : await findEarlierReport(db, cleanClaim(claim), chosen.english);
+      if (earlier) {
+        if (isOpen.current) router.replace({ pathname: '/report/[id]', params: { id: String(earlier) } });
+        return;
+      }
       const key = await getApiKey();
       setNeedsKey(!key);
       if (!key) return;
-      const { t: say, info: chosen } = language.current;
       const engine = createAiEngine(key, {
         language: chosen.english,
         noArticles: say('noArticles'),
         notBacked: say('notBacked'),
       });
-      const id = await runInvestigation(db, engine, claim, (stage) =>
-        setStages((previous) => [...previous, stage]),
+      const id = await runInvestigation(
+        db,
+        engine,
+        claim,
+        (stage) => setStages((previous) => [...previous, stage]),
+        chosen.english,
       );
       const won = await recordGuess(db, id, guessRef.current);
       if (isOpen.current) router.replace({ pathname: '/report/[id]', params: { id: String(id), won } });
@@ -78,7 +89,7 @@ export default function InvestigateScreen() {
     } finally {
       busy.current = false;
     }
-  }, [db, claim]);
+  }, [db, claim, fresh]);
 
   // Start as soon as the screen opens: the user just gives a claim.
   useEffect(() => {

@@ -8,12 +8,13 @@ export async function runInvestigation(
   engine: AnalysisEngine,
   claim: string,
   onStage: (stage: AnalysisStage) => void,
+  language = '',
 ): Promise<number> {
   const result = await engine.analyze(claim, onStage);
   let id = 0;
 
   await db.withTransactionAsync(async () => {
-    id = await createInvestigation(db, { ...result, isSample: false });
+    id = await createInvestigation(db, { ...result, language, isSample: false });
   });
 
   return id;

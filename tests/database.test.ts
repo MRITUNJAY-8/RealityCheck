@@ -106,7 +106,7 @@ test('an investigation is analyzed and saved', async () => {
 });
 
 test('upgrading from version 1 keeps existing data', async () => {
-  raw.exec('DROP TABLE settings; ALTER TABLE investigations DROP COLUMN reason; PRAGMA user_version = 1;');
+  raw.exec('DROP TABLE settings; ALTER TABLE investigations DROP COLUMN reason; ALTER TABLE investigations DROP COLUMN ai_view; ALTER TABLE investigations DROP COLUMN related; ALTER TABLE investigations DROP COLUMN language; PRAGMA user_version = 1;');
   await initDatabase(db, sampleInvestigations);
   await setSetting(db, 'theme', 'light');
   await setSetting(db, 'theme', 'system');
@@ -130,4 +130,14 @@ test('counts reports, including an empty database', async () => {
 test('the reason is saved and read back', async () => {
   const id = await repo.createInvestigation(db, { ...sampleInvestigations[0], reason: 'Because of poor light.' });
   assert.equal((await repo.getInvestigation(db, id))?.reason, 'Because of poor light.');
+});
+
+test('an earlier answer is reused only in the same language and only if it was decided', async () => {
+  const report = { ...sampleInvestigations[0], claim: 'Cats can see in total darkness', isSample: false, language: 'Odia' };
+  const id = await repo.createInvestigation(db, { ...report, assessment: 'contradicted', related: ['Dogs see colour'] });
+  assert.equal(await repo.findEarlierReport(db, 'cats can see in total darkness', 'Odia'), id);
+  assert.equal(await repo.findEarlierReport(db, report.claim, 'English'), null);
+  assert.deepEqual((await repo.getInvestigation(db, id))?.related, ['Dogs see colour']);
+  await repo.createInvestigation(db, { ...report, claim: 'Fish sleep', assessment: 'insufficient', aiView: 'true' });
+  assert.equal(await repo.findEarlierReport(db, 'Fish sleep', 'Odia'), null);
 });

@@ -3,7 +3,7 @@ import type { Db } from './db';
 import { createInvestigation } from './investigationRepository.ts';
 
 // Raise this number (and add a migration step) whenever the tables change.
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 const CREATE_TABLES = `
   CREATE TABLE claims (
@@ -50,6 +50,14 @@ export async function initDatabase(db: Db, samples: NewInvestigation[]): Promise
     // Version 3 adds the "why". It runs before the samples so they can be saved.
     if (version < 3) {
       await db.execAsync("ALTER TABLE investigations ADD COLUMN reason TEXT NOT NULL DEFAULT '';");
+    }
+    // Version 4 adds the AI's own view, related claims and the report's language.
+    if (version < 4) {
+      await db.execAsync(`
+        ALTER TABLE investigations ADD COLUMN ai_view TEXT NOT NULL DEFAULT '';
+        ALTER TABLE investigations ADD COLUMN related TEXT NOT NULL DEFAULT '[]';
+        ALTER TABLE investigations ADD COLUMN language TEXT NOT NULL DEFAULT '';
+      `);
     }
     if (version < 1) {
       for (const sample of samples) {

@@ -1,12 +1,15 @@
 // Finds real articles. Both services are free and need no account or key.
 import { AnalysisError } from './errors.ts';
 import { fetchWithTimeout, type Fetch } from './http.ts';
+import { keywords } from './text.ts';
 
 export type FoundArticle = { title: string; source: string; url: string; text: string };
 
 const HEADERS = { 'User-Agent': 'RealityCheck/1.0', 'Api-User-Agent': 'RealityCheck/1.0' };
 const MAX_TEXT = 1500;
 const MAX_ARTICLES = 12;
+const MAX_PASSAGES = 3000;
+const FULL_ARTICLES = 3; // how many encyclopedia articles are read in full
 
 async function getJson(fetchFn: Fetch, url: string): Promise<any> {
   const response = await fetchWithTimeout(fetchFn, url, { headers: HEADERS }, 3000); // a slow search is skipped
@@ -49,8 +52,45 @@ export async function searchPapers(fetchFn: Fetch, query: string): Promise<Found
     }));
 }
 
+// The answer is often far below the introduction. This keeps the opening and the
+// paragraphs that mention the claim's words; rare words count for more.
+export function bestPassages(full: string, words: string[]): string {
+  const [opening = '', ...rest] = full.split(/\n+/).filter((line) => line.length > 60);
+  const stems = words.map((word) => word.slice(0, 5)); // "cracking" also matches "cracks"
+  const lower = rest.map((line) => line.toLowerCase());
+  const rarity = stems.map((stem) => 1 / (1 + lower.filter((line) => line.includes(stem)).length));
+  const scored = lower
+    .map((line, at) => ({ at, score: stems.reduce((sum, s, i) => sum + (line.includes(s) ? rarity[i] : 0), 0) }))
+    .filter((p) => p.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const chosen: number[] = [];
+  let length = Math.min(opening.length, 600);
+  for (const { at } of scored) {
+    if (length + rest[at].length > MAX_PASSAGES) continue;
+    length += rest[at].length;
+    chosen.push(at);
+  }
+  return [opening.slice(0, 600), ...chosen.sort((a, b) => a - b).map((at) => rest[at])].join('\n');
+}
+
+// Replaces an introduction with the useful parts of the whole article.
+async function readFully(fetchFn: Fetch, article: FoundArticle, words: string[]): Promise<void> {
+  const id = article.url.split('curid=')[1];
+  try {
+    const data = await getJson(
+      fetchFn,
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&pageids=${id}`,
+    );
+    const full = data.query?.pages?.[id]?.extract;
+    if (full) article.text = bestPassages(String(full), words);
+  } catch {
+    // Too slow or unavailable: the introduction we already have is still used.
+  }
+}
+
 // Runs every search. One failing service does not stop the others.
-export async function searchAll(fetchFn: Fetch, queries: string[]): Promise<FoundArticle[]> {
+export async function searchAll(fetchFn: Fetch, queries: string[], claim = ''): Promise<FoundArticle[]> {
   const searches = queries.flatMap((q) => [searchWikipedia(fetchFn, q), searchPapers(fetchFn, q)]);
   const settled = await Promise.allSettled(searches);
   if (settled.every((s) => s.status === 'rejected')) {
@@ -65,5 +105,16 @@ export async function searchAll(fetchFn: Fetch, queries: string[]): Promise<Foun
       if (list[i] && unique.size < MAX_ARTICLES) unique.set(list[i].url, list[i]);
     }
   }
-  return [...unique.values()];
+  const words = keywords([claim, ...queries].join(' '));
+  // Drop research papers that only share one word with the claim. Encyclopedia results
+  // are kept: their opening often uses other words than the claim does.
+  const relevant = [...unique.values()].filter((article) => {
+    if (article.source === 'Wikipedia') return true;
+    const text = `${article.title} ${article.text}`.toLowerCase();
+    return words.filter((word) => text.includes(word.slice(0, 5))).length >= 2;
+  });
+  const found = relevant.length ? relevant : [...unique.values()];
+  const full = found.filter((a) => a.source === 'Wikipedia').slice(0, FULL_ARTICLES);
+  await Promise.all(full.map((article) => readFully(fetchFn, article, words)));
+  return found;
 }

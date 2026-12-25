@@ -26,6 +26,11 @@ const FILLER = new Set(
     'give gives get gets bring brings people person').split(' '),
 );
 
+// The telling words of a text, used to find the right passage in a long article.
+export const keywords = (text: string): string[] => [
+  ...new Set((text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((word) => word.length > 2 && !FILLER.has(word))),
+];
+
 // For a plain English claim the search words can be picked here, which saves
 // one call to the AI. Returns null when the AI is needed, e.g. to translate.
 export function quickQueries(claim: string): string[] | null {

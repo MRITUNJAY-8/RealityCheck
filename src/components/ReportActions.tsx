@@ -14,7 +14,8 @@ export function ReportActions({ report }: { report: Investigation }) {
   const { t, info, language } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
-  const spoken = [t(report.assessment), report.explanation, report.reason].filter(Boolean).join('. ');
+  const opinion = report.aiView ? `${t('aiViewTitle')}: ${t(`ai_${report.aiView}`)}` : '';
+  const spoken = [t(report.assessment), report.explanation, opinion, report.reason].filter(Boolean).join('. ');
 
   useEffect(() => () => void Speech.stop(), []); // be quiet when the screen closes
 

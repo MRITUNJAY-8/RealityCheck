@@ -18,8 +18,8 @@ export async function createInvestigation(db: Db, data: NewInvestigation): Promi
 
   const investigation = await db.runAsync(
     `INSERT INTO investigations
-       (claim_id, assessment, explanation, uncertainties, limitations, is_sample, reason)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       (claim_id, assessment, explanation, uncertainties, limitations, is_sample, reason, ai_view, related, language)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       claim.lastInsertRowId,
       data.assessment,
@@ -28,6 +28,9 @@ export async function createInvestigation(db: Db, data: NewInvestigation): Promi
       JSON.stringify(data.limitations),
       data.isSample ? 1 : 0, // SQLite has no true/false type
       data.reason ?? '',
+      data.aiView ?? '',
+      JSON.stringify(data.related ?? []),
+      data.language ?? '',
     ],
   );
 
@@ -99,6 +102,9 @@ export async function listInvestigations(db: Db, filter: ListFilter = {}): Promi
 type ReportRow = Omit<SummaryRow, 'evidence_count'> & {
   explanation: string;
   reason: string;
+  ai_view: NonNullable<Investigation['aiView']>;
+  related: string;
+  language: string;
   uncertainties: string;
   limitations: string;
 };
@@ -133,6 +139,9 @@ export async function getInvestigation(db: Db, id: number): Promise<Investigatio
     assessment: row.assessment,
     explanation: row.explanation,
     ...(row.reason ? { reason: row.reason } : {}),
+    ...(row.ai_view ? { aiView: row.ai_view } : {}),
+    ...(row.related !== '[]' ? { related: JSON.parse(row.related) } : {}),
+    ...(row.language ? { language: row.language } : {}),
     uncertainties: JSON.parse(row.uncertainties),
     limitations: JSON.parse(row.limitations),
     isSample: row.is_sample === 1,
@@ -140,6 +149,18 @@ export async function getInvestigation(db: Db, id: number): Promise<Investigatio
     createdAt: row.created_at,
     evidence,
   };
+}
+
+// An earlier answer to the same claim in the same language, so it can be shown
+// at once. "Not enough evidence" is never reused: it is worth trying again.
+export async function findEarlierReport(db: Db, claim: string, language: string): Promise<number | null> {
+  const row = await db.getFirstAsync<{ id: number }>(
+    `SELECT i.id FROM investigations i JOIN claims c ON c.id = i.claim_id
+     WHERE lower(c.text) = lower(?) AND i.language = ? AND i.is_sample = 0 AND i.assessment != 'insufficient'
+     ORDER BY i.id DESC`,
+    [claim, language],
+  );
+  return row?.id ?? null;
 }
 
 export async function setSaved(db: Db, id: number, saved: boolean): Promise<void> {

@@ -19,6 +19,9 @@ export type NewInvestigation = {
   assessment: Assessment;
   explanation: string;
   reason?: string; // why it is so, or where the belief comes from
+  aiView?: 'true' | 'false' | 'partly' | ''; // the AI's unchecked opinion when sources are silent
+  related?: string[]; // other claims the reader may want to check
+  language?: string; // the language the report was written in
   uncertainties: string[];
   limitations: string[];
   isSample: boolean;

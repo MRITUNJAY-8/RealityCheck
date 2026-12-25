@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { createAiEngine } from '../src/analysis/aiEngine.ts';
 import { askGemini } from '../src/analysis/gemini.ts';
+import { bestPassages } from '../src/analysis/search.ts';
 import { validateClaim } from '../src/analysis/text.ts';
 import { isWebLink } from '../src/utils/links.ts';
 
@@ -91,4 +92,19 @@ test('asks for the chosen language and accepts an answered question', async () =
   const result = await createAiEngine('k', replyIn, spy).analyze('Which came first, chicken or egg?', () => {});
   assert.equal(result.assessment, 'answered');
   assert.match(prompts[1], /in Odia/);
+});
+
+test('the passage that answers is kept even when it is far down the article', () => {
+  const filler = 'A long paragraph about the history of walls and how they were built. ';
+  const full = [filler, ...Array(40).fill(filler + filler), 'The wall is not visible from space to the naked eye, astronauts report.'].join('\n');
+  assert.match(bestPassages(full, ['wall', 'visible', 'space']), /not visible from space/);
+});
+
+test('an AI opinion appears only when the sources are silent', async () => {
+  const silent = await run({ verdict: { ...answer('insufficient', []), knowledge: 'false' } });
+  assert.equal(silent.aiView, 'false');
+  const backed = await run({
+    verdict: { ...answer('contradicted', [{ article: 1, stance: 'opposing', summary: 'No' }]), knowledge: 'false' },
+  });
+  assert.equal(backed.aiView, '');
 });

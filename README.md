@@ -6,6 +6,13 @@ RealityCheck is a mobile app for examining factual claims. Type a claim and the 
 
 > The verdict is AI-generated and can be wrong. Open the sources to check it.
 
+## Fewer "Not enough evidence" answers
+
+- The app reads the matching paragraphs of whole encyclopedia articles, not only their introductions.
+- If no source settles a claim, the AI's own general-knowledge answer is shown separately and labelled as unchecked. It never replaces the verdict.
+- A claim already checked in the same language opens instantly; **Check again** runs a fresh search.
+- Each report suggests related claims to check next.
+
 ## Features
 
 - Type a claim and get an automatic verdict: supported, contradicted, mixed, answered or insufficient

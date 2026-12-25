@@ -76,6 +76,7 @@ export default function HomeScreen() {
           multiline
           maxLength={MAX_CLAIM_LENGTH}
         />
+        {!!claim && <Button label={`✕  ${t('erase')}`} secondary onPress={() => setClaim('')} />}
         {error && <Paragraph>{t(error)}</Paragraph>}
         <Button label={t('check')} onPress={investigate} />
         <ImageClaimButton

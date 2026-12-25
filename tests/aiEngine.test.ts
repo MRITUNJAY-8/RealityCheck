@@ -68,6 +68,8 @@ test('a bad key and a used-up limit give clear messages', async () => {
 test('claim and link checks', () => {
   assert.ok(validateClaim('hi'));
   assert.equal(validateClaim('Garlic prevents colds'), null);
+  assert.equal(validateClaim('大蒜可以预防感冒'), null); // Chinese has no spaces
+  assert.ok(validateClaim('大蒜'));
   assert.equal(isWebLink('javascript:alert(1)'), false);
 });
 

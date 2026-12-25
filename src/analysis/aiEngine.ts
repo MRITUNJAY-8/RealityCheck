@@ -86,6 +86,9 @@ function checkVerdict(verdict: Assessment, evidence: Evidence[]): Assessment {
   return 'insufficient';
 }
 
+// These write words like "is" and "of" too, so they would be mistaken for English.
+const SHARES_ENGLISH_WORDS = ['Dutch', 'Afrikaans'];
+
 // What the engine needs to reply in the user's language.
 export type ReplyIn = { language: string; noArticles: string; notBacked: string };
 
@@ -98,7 +101,7 @@ export function createAiEngine(apiKey: string, replyIn: ReplyIn, fetchFn: Fetch 
 
       onStage({ id: 'stageRead', detail: claim });
       // Plain English needs no AI to choose search words, so the verdict comes sooner.
-      let queries = quickQueries(claim);
+      let queries = (SHARES_ENGLISH_WORDS.includes(replyIn.language) ? null : quickQueries(claim));
       if (!queries) {
         const planned = await askGemini(fetchFn, apiKey, queryPrompt(claim), QUERY_SCHEMA);
         queries = (planned.queries ?? []).filter(Boolean).slice(0, 2) as string[];

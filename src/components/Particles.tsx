@@ -4,6 +4,8 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { useColors } from '../theme/ThemeContext';
 import type { Colors } from '../theme/theme';
+import { Aurora } from './Aurora';
+import { ShootingStar } from './ShootingStar';
 
 const COUNT = 30;
 
@@ -29,6 +31,8 @@ export function Particles({ colors: fixed }: { colors?: Colors }) {
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Aurora colors={colors} />
+      <ShootingStar color={colors.accent} />
       {dots.map((dot) => (
         <Dot
           key={dot.index}

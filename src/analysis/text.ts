@@ -11,10 +11,14 @@ export function cleanClaim(raw: string): string {
     .trim();
 }
 
+// Chinese, Japanese, Thai, Burmese and Khmer are written without spaces.
+const UNSPACED = /[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f\u1000-\u109f\u1780-\u17ff]/;
+
 // Returns which message to show if the text cannot be examined, otherwise null.
 export function validateClaim(raw: string): 'errShort' | 'errLong' | null {
   const claim = cleanClaim(raw);
-  if (claim.length < MIN_CLAIM_LENGTH || !claim.includes(' ')) return 'errShort';
+  const tooShort = UNSPACED.test(claim) ? claim.length < 4 : claim.length < MIN_CLAIM_LENGTH || !claim.includes(' ');
+  if (tooShort) return 'errShort';
   if (claim.length > MAX_CLAIM_LENGTH) return 'errLong';
   return null;
 }

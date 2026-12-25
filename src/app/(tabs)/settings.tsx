@@ -6,7 +6,6 @@ import { View } from 'react-native';
 import { Button } from '../../components/Button';
 import { PROXY_URL } from '../../config';
 import { KeySetup } from '../../components/KeySetup';
-import { LanguagePicker } from '../../components/LanguagePicker';
 import { Screen } from '../../components/Screen';
 import { Paragraph, Section } from '../../components/Section';
 import { sampleInvestigations } from '../../data/sampleInvestigations';
@@ -26,7 +25,7 @@ export default function SettingsScreen() {
   const styles = useStyles();
   const db = useSQLiteContext();
   const { choice, setChoice } = useTheme();
-  const { t } = useLanguage();
+  const { t, info } = useLanguage();
   const { data: counts, reload } = useLoad(countInvestigations);
   const { data: hasKey, reload: reloadKey } = useLoad(loadHasKey);
 
@@ -45,7 +44,7 @@ export default function SettingsScreen() {
   return (
     <Screen title={t('settings')}>
       <Section title={t('language')}>
-        <LanguagePicker />
+        <Button label={`🌐 ${info.name}`} secondary onPress={() => router.push('/language')} />
       </Section>
 
       {/* With the middleman there is no key to manage, only the privacy note. */}

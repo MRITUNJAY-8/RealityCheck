@@ -1,5 +1,6 @@
 // Every piece of text on screen, in each language. "{n}" is replaced by a value.
 // TypeScript reports an error if any language is missing a line.
+import { moreLanguages, moreStrings } from './moreStrings.ts';
 
 const en = {
   tagline: "Don't just believe it. Investigate it.",
@@ -471,7 +472,7 @@ const te: Strings = {
   on4title: 'పరిమితులు తెలుసుకోండి', on4: 'AI తప్పు చేయవచ్చు. వ్యక్తిగత సమాచారం రాయకండి.',
 };
 
-export const strings = { en, hi, or, bn, ta, te };
+export const strings = { en, hi, or, bn, ta, te, ...moreStrings };
 export type Language = keyof typeof strings;
 
 // name: shown in the picker. english: told to the AI. voice: used to read aloud.
@@ -482,4 +483,5 @@ export const LANGUAGES: { code: Language; name: string; english: string; voice: 
   { code: 'bn', name: 'বাংলা', english: 'Bengali', voice: 'bn-IN' },
   { code: 'ta', name: 'தமிழ்', english: 'Tamil', voice: 'ta-IN' },
   { code: 'te', name: 'తెలుగు', english: 'Telugu', voice: 'te-IN' },
+  ...moreLanguages,
 ];

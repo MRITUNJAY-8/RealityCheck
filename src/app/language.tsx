@@ -29,8 +29,9 @@ export default function LanguageScreen() {
         <Logo size={110} />
         <Text style={styles.title}>{t('chooseLanguage')}</Text>
       </View>
-      <LanguagePicker />
+      {/* Next stays above the long list, so there is no need to scroll to the end. */}
       <Button label={t('next')} onPress={() => void done().catch(() => setSetting(db, 'language', language))} />
+      <LanguagePicker />
     </Screen>
   );
 }

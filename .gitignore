@@ -27,3 +27,10 @@ expo-env.d.ts
 *.tsbuildinfo
 .kotlin/
 .metro-health-check*
+
+# Local Cloudflare build files
+.wrangler/
+.dev.vars
+
+# Local editor helper settings
+.claude/

@@ -16,7 +16,7 @@ RealityCheck is a mobile app for examining factual claims. Type a claim and the 
 ## Features
 
 - Type a claim and get an automatic verdict: supported, contradicted, mixed, answered or insufficient
-- Six languages: English, Hindi, Odia, Bengali, Tamil and Telugu
+- 50 languages with search. English is the original; the others are machine or AI-assisted translations
 - Ask a question or check a claim
 - Evidence balance bar, read aloud and sharing
 - Glowing space-style design with a scanning animation
@@ -31,21 +31,15 @@ RealityCheck is a mobile app for examining factual claims. Type a claim and the 
 - Three clearly labelled demonstration reports with real references
 - Dark, light and match-phone themes
 - Launch screen, onboarding and animations
-- No server of its own and no paid service
+- No key or sign-up for users, and no paid service
 
-## Setup inside the app
+## How the AI key is protected
 
-Automatic verdicts need your own free [Google AI Studio](https://aistudio.google.com/apikey) key (age 18 or older), entered once in the app. It is stored encrypted on the phone and is not part of this repository.
+Users do not need a key. The app talks to a small Cloudflare Worker (free plan, `server/worker.js`) that holds the Google Gemini key as a secret, so the key is never in the app or in this repository. The worker allows 20 requests a minute per internet address, and all users share the key's free limit.
 
-**Privacy:** claims are sent to Google, Wikipedia and Europe PMC. On Google's free tier, content may be used to improve its products and reviewed by people, so do not enter personal information.
+To run your own copy, deploy the worker with your own free [Google AI Studio](https://aistudio.google.com/apikey) key and put its address in `src/config.ts`. If that address is left empty, the app asks each user for their own key and stores it encrypted on the phone.
 
-## No key for users (optional middleman)
-
-`server/worker.js` is a small Cloudflare Worker (free plan) that keeps the Gemini key as a secret, so it is never inside the app. After deploying it, put its address in `src/config.ts`. It allows 20 requests a minute per internet address, and all users share the key's free limit.
-
-## Screenshots
-
-_To be added._
+**Privacy:** claims and chosen screenshots are sent through the worker to Google; search words are sent to Wikipedia and Europe PMC. On Google's free tier, content may be used to improve its products and reviewed by people, so do not enter personal information.
 
 ## How the verdict works
 
@@ -117,7 +111,7 @@ scripts/        draws the logo and icons
 
 ## Known limitations
 
-- Needs internet and a personal free key; free usage limits apply.
+- Needs internet. All users share one free usage limit, so checks can fail when it runs out.
 - Searches only Wikipedia and Europe PMC (mostly medical research), so news and viral posts are often "insufficient".
 - The AI reads short extracts and can misjudge them.
 - Data exists only on the device, with no backup or export.
@@ -129,7 +123,7 @@ scripts/        draws the logo and icons
 ## Roadmap
 
 - More sources, such as published fact checks and news
-- Export and share reports
+- Export history
 - iOS testing
 
 ## How it was built
